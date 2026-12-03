@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title description">
+  <title id="title">Veyro TV Android TV player UI mockup</title>
+  <desc id="description">Representative mockup of the fullscreen Veyro TV player with its remote-opened channel menu. This is not a screenshot from a device.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#101a30"/>
+      <stop offset=".48" stop-color="#566780"/>
+      <stop offset=".78" stop-color="#d28d68"/>
+      <stop offset="1" stop-color="#16283c"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#bd8063"/>
+      <stop offset=".18" stop-color="#40566b"/>
+      <stop offset="1" stop-color="#111d2c"/>
+    </linearGradient>
+    <linearGradient id="shade" x2="0" y2="1">
+      <stop offset=".52" stop-color="#080c13" stop-opacity="0"/>
+      <stop offset="1" stop-color="#080c13" stop-opacity=".96"/>
+    </linearGradient>
+    <linearGradient id="drawer" x2="1">
+      <stop stop-color="#111925" stop-opacity=".98"/>
+      <stop offset="1" stop-color="#172130" stop-opacity=".96"/>
+    </linearGradient>
+    <filter id="soft">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <circle cx="1150" cy="340" r="95" fill="#ffd7a3" opacity=".72" filter="url(#soft)"/>
+  <circle cx="1150" cy="340" r="48" fill="#ffe1b9" opacity=".88"/>
+  <path d="M0 520 185 360l150 146 205-235 175 218 192-174 170 188 130-156 180 157 213-134v210H0z" fill="#222e40"/>
+  <path d="m0 540 192-116 150 102 204-195 186 172 193-127 174 141 132-105 180 99 189-88v180H0z" fill="#344153"/>
+  <path d="M0 571c190-26 302 22 482 0s337-33 515-7 400 21 603-8v344H0z" fill="url(#water)"/>
+  <path d="M912 577c154-15 283-9 450 3" fill="none" stroke="#f0be91" stroke-opacity=".38" stroke-width="8"/>
+  <path d="M1037 613c121-9 241-6 377 5M830 651c225-16 397 3 605 1" fill="none" stroke="#e8b18c" stroke-opacity=".2" stroke-width="5"/>
+  <path d="M0 713c171-29 244 17 386-7s214-28 340-5 184 35 304 11 355-30 570-4v192H0z" fill="#0c1624" opacity=".56"/>
+  <rect width="1600" height="900" fill="url(#shade)"/>
+
+  <rect x="480" y="28" width="436" height="38" rx="19" fill="#080d16" fill-opacity=".78"/>
+  <circle cx="500" cy="47" r="5" fill="#91adff"/>
+  <text x="516" y="52" fill="#dbe4f3" font-family="Arial,sans-serif" font-size="15" font-weight="700" letter-spacing="1">MOCKUP · NOT A DEVICE SCREENSHOT</text>
+
+  <rect x="0" y="0" width="454" height="900" fill="url(#drawer)"/>
+  <path d="M453 0v900" stroke="#ffffff" stroke-opacity=".14"/>
+  <text x="38" y="68" fill="#f3f6fc" font-family="Arial,sans-serif" font-size="32" font-weight="800" letter-spacing="2">VEYRO TV</text>
+  <text x="389" y="66" fill="#cbd3df" font-family="Arial,sans-serif" font-size="31">×</text>
+  <text x="38" y="99" fill="#91a2ba" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="2">PERSONAL TV</text>
+
+  <rect x="34" y="128" width="181" height="55" rx="12" fill="#273346" stroke="#52617a"/>
+  <text x="124" y="163" text-anchor="middle" fill="#f4f6fb" font-family="Arial,sans-serif" font-size="18" font-weight="700">Guide</text>
+  <rect x="228" y="128" width="191" height="55" rx="12" fill="#273346" stroke="#52617a"/>
+  <text x="323" y="163" text-anchor="middle" fill="#f4f6fb" font-family="Arial,sans-serif" font-size="18" font-weight="700">Settings</text>
+  <text x="38" y="227" fill="#a8b5c9" font-family="Arial,sans-serif" font-size="14" font-weight="700" letter-spacing="2">CHANNELS</text>
+
+  <rect x="26" y="246" width="402" height="66" rx="12" fill="#273346" stroke="#91adff" stroke-width="2"/>
+  <rect x="40" y="261" width="36" height="36" rx="10" fill="#91adff"/>
+  <text x="58" y="285" text-anchor="middle" fill="#121a28" font-family="Arial,sans-serif" font-size="15" font-weight="800">01</text>
+  <text x="92" y="274" fill="#f5f7fb" font-family="Arial,sans-serif" font-size="18" font-weight="700">Movies</text>
+  <text x="92" y="295" fill="#aab6c9" font-family="Arial,sans-serif" font-size="13">12 videos</text>
+  <text x="393" y="285" text-anchor="end" fill="#91adff" font-family="Arial,sans-serif" font-size="13" font-weight="700">PLAYING</text>
+
+  <rect x="34" y="322" width="386" height="62" rx="11" fill="#202c3d"/>
+  <text x="51" y="349" fill="#e9edf5" font-family="Arial,sans-serif" font-size="17" font-weight="700">02  Comedy shows</text>
+  <text x="51" y="370" fill="#aab6c9" font-family="Arial,sans-serif" font-size="13">18 videos</text>
+  <rect x="34" y="394" width="386" height="62" rx="11" fill="#202c3d"/>
+  <text x="51" y="421" fill="#e9edf5" font-family="Arial,sans-serif" font-size="17" font-weight="700">03  Indie films</text>
+  <text x="51" y="442" fill="#aab6c9" font-family="Arial,sans-serif" font-size="13">10 videos</text>
+  <rect x="34" y="466" width="386" height="62" rx="11" fill="#202c3d"/>
+  <text x="51" y="493" fill="#e9edf5" font-family="Arial,sans-serif" font-size="17" font-weight="700">04  Music</text>
+  <text x="51" y="514" fill="#aab6c9" font-family="Arial,sans-serif" font-size="13">24 videos</text>
+  <rect x="34" y="538" width="386" height="62" rx="11" fill="#202c3d"/>
+  <text x="51" y="565" fill="#e9edf5" font-family="Arial,sans-serif" font-size="17" font-weight="700">05  Education</text>
+  <text x="51" y="586" fill="#aab6c9" font-family="Arial,sans-serif" font-size="13">9 videos</text>
+  <text x="38" y="646" fill="#99a9c0" font-family="Arial,sans-serif" font-size="14">Use the remote to choose a channel.</text>
+
+  <rect x="514" y="701" width="1046" height="199" fill="url(#shade)"/>
+  <text x="520" y="765" fill="#aebbd0" font-family="Arial,sans-serif" font-size="14" font-weight="700" letter-spacing="2">NOW PLAYING</text>
+  <text x="520" y="811" fill="#ffffff" font-family="Arial,sans-serif" font-size="32" font-weight="700">A Journey Through the Mountains</text>
+  <text x="520" y="847" fill="#c5d0df" font-family="Arial,sans-serif" font-size="19">Movies</text>
+
+  <rect x="1272" y="747" width="270" height="74" rx="16" fill="#111925" fill-opacity=".76" stroke="#ffffff" stroke-opacity=".17"/>
+  <text x="1295" y="775" fill="#aebbd0" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">CHANNEL</text>
+  <text x="1295" y="805" fill="#ffffff" font-family="Arial,sans-serif" font-size="25" font-weight="800">01</text>
+  <circle cx="1453" cy="784" r="22" fill="#273346" stroke="#74839b"/>
+  <text x="1453" y="791" text-anchor="middle" fill="#f3f6fb" font-family="Arial,sans-serif" font-size="19">↑</text>
+  <circle cx="1504" cy="784" r="22" fill="#273346" stroke="#74839b"/>
+  <text x="1504" y="791" text-anchor="middle" fill="#f3f6fb" font-family="Arial,sans-serif" font-size="19">↓</text>
+  <text x="1515" y="865" text-anchor="end" fill="#cbd5e3" font-family="Arial,sans-serif" font-size="14">UP / DOWN  ·  SWITCH CHANNELS</text>
+</svg>

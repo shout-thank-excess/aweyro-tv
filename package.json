@@ -1,0 +1,17 @@
+{
+  "name": "my-tv",
+  "private": true,
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "build:frontend": "node scripts/build-frontend.cjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
+    "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0"
+  }
+}

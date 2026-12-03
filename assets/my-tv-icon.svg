@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="plum" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6b2d68"/>
+      <stop offset="1" stop-color="#281630"/>
+    </linearGradient>
+    <linearGradient id="coral" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#ff9078"/>
+      <stop offset="1" stop-color="#e85f62"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="url(#plum)"/>
+  <path d="M512 300 340 142M512 300l172-158" fill="none" stroke="url(#coral)" stroke-linecap="round" stroke-width="46"/>
+  <circle cx="328" cy="132" r="44" fill="#ff9078"/>
+  <circle cx="696" cy="132" r="44" fill="#ff9078"/>
+  <rect x="176" y="286" width="672" height="496" rx="118" fill="url(#coral)"/>
+  <rect x="226" y="336" width="572" height="396" rx="82" fill="#301b39"/>
+  <path d="M462 424c-26-16-58 3-58 33v154c0 30 32 49 58 33l122-77c24-15 24-51 0-66z" fill="#ff8b76"/>
+  <path d="M124 688c114 130 590 92 778-98" fill="none" stroke="#62d48b" stroke-linecap="round" stroke-width="54"/>
+  <circle cx="688" cy="790" r="20" fill="#301b39"/>
+  <circle cx="748" cy="790" r="20" fill="#301b39"/>
+</svg>

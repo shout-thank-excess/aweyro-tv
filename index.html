@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131b">
+  <meta name="description" content="Veyro TV — your personal YouTube channel surfer.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <title>Veyro TV</title>
+</head>
+<body>
+  <header class="topbar">
+    <div><span class="brand">VEYRO TV</span><span class="tag">PERSONAL TV</span></div>
+    <div class="top-actions">
+      <button id="settingsBtn" class="quiet settings-btn" type="button" aria-label="Settings" title="Settings" data-i18n-aria="settings">⚙</button>
+      <button id="installBtn" class="quiet" hidden>Install app</button>
+    </div>
+  </header>
+  <main>
+    <section class="player-panel">
+      <div class="screen-wrap">
+        <div id="player" aria-label="YouTube video player"></div>
+        <div id="emptyState" class="empty-state">
+          <div class="signal">▶</div>
+          <h1 data-i18n="welcomeTitle">Your TV, your channels.</h1>
+          <p id="emptyStateMessage">Choose a channel and press Watch to start playback.</p>
+        </div>
+      </div>
+      <button id="tvMenuButton" class="tv-menu-button" type="button" aria-label="Open TV menu">☰</button>
+      <div class="now-playing">
+        <div><small data-i18n="nowPlaying">NOW PLAYING</small><h2 id="videoTitle" data-i18n="nothingPlaying">Nothing playing</h2><p id="channelLabel" data-i18n="chooseChannel">Choose a channel</p></div>
+        <div class="channel-control-group">
+          <div class="channel-controls">
+            <button id="prevBtn" type="button" aria-label="Previous channel" data-i18n-aria="previous">↑</button>
+            <div><small data-i18n="channel">CHANNEL</small><strong id="channelNumber">--</strong></div>
+            <button id="nextBtn" type="button" aria-label="Next channel" data-i18n-aria="next">↓</button>
+            <button id="resumeBtn" class="primary" hidden>Play</button>
+          </div>
+          <small class="channel-help" data-i18n="channelHelp">UP / DOWN · SWITCH CHANNELS</small>
+        </div>
+      </div>
+      <p id="notice" role="status" class="notice"></p>
+      <div id="discoveryProgressWrap" class="discovery-progress" hidden>
+        <span id="discoveryProgressLabel">Searching channels…</span>
+        <progress id="discoveryProgressBar" aria-label="Video discovery progress"></progress>
+      </div>
+    </section>
+
+    <section class="library">
+      <div class="section-head"><div><small data-i18n="lineup">YOUR LINEUP</small><h2 data-i18n="channels">Channels</h2></div></div>
+      <div id="channels" class="channels"><p class="muted" data-i18n="noChannels">No channels yet. Create one to get started.</p></div>
+    </section>
+  </main>
+  <footer data-i18n="footer">Veyro TV · Data stays on this device.</footer>
+  <datalist id="languageSuggestions"></datalist>
+  <dialog id="settingsDialog" class="settings-dialog">
+    <div class="dialog-card settings-card">
+      <div class="dialog-head"><h2 data-i18n="appSettings">Settings</h2><button id="closeSettings" class="quiet" type="button" aria-label="Close settings">×</button></div>
+      <section class="settings-section">
+        <h3 data-i18n="automaticDiscovery">Automatic discovery</h3>
+        <p id="discoveryStatus" class="notice" role="status" data-i18n="checkingQueues">Checking channel queues…</p>
+        <p class="hint" data-i18n="discoveryHelp">Fills channels with videos using YouTube search. Availability varies.</p>
+        <button id="discoverBtn" class="primary" type="button" data-i18n="discoverNow">Discover now</button>
+      </section>
+      <form id="settingsForm" class="settings-section">
+        <label for="settingsUiLanguage" data-i18n="interfaceLanguage">Interface language</label>
+        <select id="settingsUiLanguage">
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="hi">हिन्दी</option>
+          <option value="ar">العربية</option>
+        </select>
+        <label for="settingsLanguage" data-i18n="discoveryLanguage">Preferred discovery language</label>
+        <input id="settingsLanguage" type="search" list="languageSuggestions" maxlength="80" required placeholder="Search any language or enter a name/code">
+        <p class="hint" data-i18n="discoveryHint">Guides future video searches. All ISO language choices are available; results are not guaranteed to match spoken audio.</p>
+        <label for="settingsTheme" data-i18n="appTheme">App theme</label>
+        <select id="settingsTheme">
+          <option value="ocean" data-i18n="ocean">Ocean blue</option>
+          <option value="forest" data-i18n="forest">Forest green</option>
+          <option value="violet" data-i18n="violet">Violet</option>
+          <option value="sunset" data-i18n="sunset">Sunset orange</option>
+          <option value="rose" data-i18n="rose">Rose</option>
+        </select>
+        <p class="hint">The interface language changes immediately after saving. Discovery language only guides future searches.</p>
+        <div class="dialog-actions"><button class="primary" type="submit" data-i18n="saveSettings">Save settings</button></div>
+      </form>
+      <section class="settings-section">
+        <h3 data-i18n="channelTools">Channels and manual tools</h3>
+        <button id="addChannelBtn" class="primary" type="button" data-i18n="newChannel">＋ New channel</button>
+        <details><summary data-i18n="searchManual">Search YouTube or add a video manually</summary>
+          <form id="searchForm" class="search-row">
+            <input id="searchInput" type="search" placeholder="Search YouTube (opens YouTube search)" aria-label="Search YouTube" data-i18n-placeholder="searchPlaceholder" data-i18n-aria="search">
+            <button class="primary" type="submit" data-i18n="search">Search YouTube</button>
+          </form>
+          <p class="hint" data-i18n="manualHint">Manual tools are optional. Automatic discovery is the main way to fill your channels.</p>
+          <form id="addVideoForm" class="add-row">
+            <input id="videoUrl" type="url" placeholder="Paste a YouTube video URL" required data-i18n-placeholder="videoPlaceholder">
+            <select id="targetChannel" aria-label="Choose channel"></select>
+            <button type="submit" data-i18n="addVideo">Add video</button>
+          </form>
+        </details>
+      </section>
+    </div>
+  </dialog>
+  <dialog id="guideDialog" class="guide-dialog">
+    <div class="dialog-card">
+      <div class="dialog-head"><h2 id="guideTitle">Channel guide</h2><button id="closeGuide" class="quiet" type="button" aria-label="Close guide">×</button></div>
+      <p id="guideSummary" class="hint"></p>
+      <div id="guideContent" class="guide-content"></div>
+    </div>
+  </dialog>
+  <dialog id="tvMenuDialog" class="tv-menu-dialog">
+    <div class="dialog-card">
+      <div class="dialog-head tv-menu-brand">
+        <div><h2 data-i18n="menuTitle">VEYRO TV</h2><small data-i18n="menuSubtitle">PERSONAL TV</small></div>
+        <button id="closeTvMenu" class="quiet" type="button" aria-label="Close menu">×</button>
+      </div>
+      <div class="tv-menu-actions">
+        <button id="tvGuideBtn" type="button" data-i18n="guide">Guide</button>
+        <button id="tvAddChannelBtn" type="button" data-i18n="newChannel">＋ New channel</button>
+        <button id="tvSettingsBtn" type="button" data-i18n="settings">Settings</button>
+      </div>
+      <h3 data-i18n="channels">CHANNELS</h3>
+      <div id="tvChannelList" class="tv-channel-list"></div>
+      <p class="tv-menu-help">These are discovery collections, not licensed broadcast channels.</p>
+      <p class="tv-menu-help" data-i18n="useRemote">Use the remote to choose a channel.</p>
+    </div>
+  </dialog>
+  <dialog id="channelDialog">
+    <form id="channelForm" method="dialog">
+      <h2>Create a channel</h2>
+      <label>Channel name<input id="channelName" maxlength="32" required placeholder="e.g. Documentaries"></label>
+      <label>Discovery topic<input id="channelTopic" maxlength="80" placeholder="Optional search topic"></label>
+      <div class="dialog-actions"><button type="button" id="cancelDialog" class="quiet">Cancel</button><button class="primary" type="submit">Create channel</button></div>
+    </form>
+  </dialog>
+  <script src="app.js"></script>
+  <script async src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
