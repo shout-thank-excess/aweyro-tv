@@ -1,6 +1,6 @@
 # Veyro TV
 
-A local-first, TV-style YouTube channel surfer with automatic batch discovery, customizable channels, and a queue-based TV guide.
+ TV-style YouTube channel surfer with automatic batch discovery, customizable channels, and a queue-based TV guide.
 
 ![Veyro TV fullscreen player and remote-opened channel menu mockup](assets/veyro-tv-ui-mockup.svg)
 
