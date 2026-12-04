@@ -4,6 +4,7 @@ const DISCOVERY_BATCH_SIZE = 10;
 const DAILY_NEW_VIDEO_LIMIT = 50;
 const DAILY_SEARCH_ATTEMPT_LIMIT = 5;
 const TV_OVERLAY_IDLE_MS = 5500;
+const CHANNEL_ENTRY_DELAY_MS = 2000;
 const DEFAULT_CHANNELS = [
   { name: "Movies", topic: "full movies official films", searchTopics: ["full-length feature films", "complete full movie official film", "independent feature-length movie"] },
   { name: "Classic Movies", topic: "classic full-length films public domain", searchTopics: ["classic feature film full movie official", "public domain classic movie full length", "restored classic cinema full film"] },
@@ -225,6 +226,9 @@ const failedVideoIds = new Map();
 let guideChannelId = null;
 let overlayHideTimer = null;
 let videoIsPlaying = false;
+let channelEntryBuffer = "";
+let channelEntryTimer = null;
+let channelEntryGeneration = 0;
 const $ = id => document.getElementById(id);
 const nativeInvoke = window.__MY_TV_NATIVE_INVOKE__ || window.__TAURI__?.core?.invoke;
 const isAndroidTvApp = /Android/i.test(navigator.userAgent) && Boolean(nativeInvoke);
@@ -589,6 +593,7 @@ function resumeChannelPosition(channel) {
 }
 
 function playAt(channelIndex, videoIndex = null, { randomizeInitial = false } = {}) {
+  clearChannelEntry();
   const channel = state.channels[channelIndex];
   if (channelIndex !== currentChannel) leaveCurrentChannel();
   if (!channel || !channelVideos(channel).length) {
@@ -600,7 +605,7 @@ function playAt(channelIndex, videoIndex = null, { randomizeInitial = false } = 
       delete state.playback.videoId;
       waitingForRefillChannelId = channel.id;
       $("channelLabel").textContent = displayChannelName(channel);
-      $("channelNumber").textContent = padTwo(channelIndex + 1);
+      renderChannelNumber();
       save();
       void startDiscovery({ automatic: true, channelIds: [channel.id], refill: true });
     }
@@ -633,7 +638,7 @@ function playAt(channelIndex, videoIndex = null, { randomizeInitial = false } = 
   const video = channel.videos[currentVideo];
   $("videoTitle").textContent = video.title || "YouTube video";
   $("channelLabel").textContent = displayChannelName(channel);
-  $("channelNumber").textContent = padTwo(channelIndex + 1);
+  renderChannelNumber();
   $("resumeBtn").hidden = true;
   save();
   ensurePlayer(video.id, startSeconds);
@@ -994,6 +999,7 @@ function renderTvChannels() {
 }
 
 function openTvMenu() {
+  clearChannelEntry();
   revealTvOverlay();
   const menu = $("tvMenuDialog");
   if (menu.open) {
@@ -1031,7 +1037,79 @@ function handleTvDpad(direction) {
   void changeChannel(direction === "up" ? 1 : -1);
 }
 
+function renderChannelNumber() {
+  const element = $("channelNumber");
+  if (channelEntryBuffer) {
+    element.textContent = padTwo(channelEntryBuffer);
+    element.setAttribute("data-channel-entry", "true");
+  } else {
+    const channel = state.channels[currentChannel];
+    element.textContent = channel ? padTwo(currentChannel + 1) : "--";
+    element.removeAttribute("data-channel-entry");
+  }
+}
+
+function clearChannelEntry() {
+  channelEntryGeneration += 1;
+  clearTimeout(channelEntryTimer);
+  channelEntryTimer = null;
+  channelEntryBuffer = "";
+  renderChannelNumber();
+}
+
+function enterChannelDigit(digit) {
+  if (!state.channels.length) return;
+  if (channelEntryBuffer.length >= 2) channelEntryBuffer = "";
+  channelEntryBuffer += digit;
+  renderChannelNumber();
+  revealTvOverlay();
+
+  const generation = ++channelEntryGeneration;
+  clearTimeout(channelEntryTimer);
+  channelEntryTimer = setTimeout(() => {
+    if (generation !== channelEntryGeneration) return;
+    const channelIndex = Number(channelEntryBuffer) - 1;
+    channelEntryBuffer = "";
+    channelEntryTimer = null;
+    renderChannelNumber();
+    if (channelIndex >= 0 && channelIndex < state.channels.length) {
+      playAt(channelIndex, state.channels[channelIndex].queueIndex, { randomizeInitial: true });
+    }
+  }, CHANNEL_ENTRY_DELAY_MS);
+}
+
+function channelDigitFromEvent(event) {
+  if (event.type === "tv-digit") {
+    return /^\d$/.test(String(event.detail?.digit)) ? String(event.detail.digit) : null;
+  }
+  if (/^\d$/.test(event.key)) return event.key;
+  const code = event.code || "";
+  const codeMatch = code.match(/^(?:Digit|Numpad)(\d)$/);
+  if (codeMatch) return codeMatch[1];
+  const keyCode = Number(event.keyCode);
+  if (keyCode >= 48 && keyCode <= 57) return String(keyCode - 48);
+  if (keyCode >= 96 && keyCode <= 105) return String(keyCode - 96);
+  return null;
+}
+
+function isEditableTarget(target) {
+  return Boolean(target?.isContentEditable)
+    || ["INPUT", "SELECT", "TEXTAREA"].includes(target?.tagName);
+}
+
 function handleTvRemoteKey(event) {
+  const digit = channelDigitFromEvent(event);
+  if (digit !== null) {
+    if (event.repeat || event.ctrlKey || event.altKey || event.metaKey
+      || isEditableTarget(event.target || document.activeElement)
+      || document.querySelector("dialog[open]")) return;
+    event.preventDefault?.();
+    enterChannelDigit(digit);
+    return;
+  }
+  if (channelEntryBuffer && !["Shift", "Control", "Alt", "Meta"].includes(event.key)) {
+    clearChannelEntry();
+  }
   if (!isAndroidTvApp) return;
   revealTvOverlay();
   if (event.type === "tv-menu"
@@ -1099,7 +1177,7 @@ function render() {
   renderChannels();
   const channel = state.channels[currentChannel];
   $("channelLabel").textContent = channel?.name || translate("chooseChannel");
-  $("channelNumber").textContent = channel ? padTwo(currentChannel + 1) : "--";
+  renderChannelNumber();
   document.documentElement.setAttribute("data-theme", state.preferences.theme);
   const selectedLanguage = LANGUAGE_NAME[state.preferences.searchLanguage] || state.preferences.searchLanguage;
   $("settingsLanguage").value = selectedLanguage;
@@ -1691,8 +1769,12 @@ $("tvSettingsBtn").onclick = () => {
 };
 window.addEventListener("tv-dpad", event => handleTvDpad(event.detail.direction));
 window.addEventListener("tv-menu", handleTvRemoteKey);
-window.addEventListener("keydown", handleTvRemoteKey);
-window.addEventListener("pointerdown", revealTvOverlay);
+window.addEventListener("tv-digit", handleTvRemoteKey);
+window.addEventListener("keydown", handleTvRemoteKey, true);
+window.addEventListener("pointerdown", () => {
+  clearChannelEntry();
+  revealTvOverlay();
+});
 window.addEventListener("click", revealTvOverlay);
 
 if ("serviceWorker" in navigator) {

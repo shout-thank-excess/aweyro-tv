@@ -779,6 +779,101 @@ test("TV remote MENU opens the drawer and Up switches channels after it closes",
   assert.equal(app.elements.get("channelNumber").textContent, "02");
 });
 
+test("regular playback buffers multi-digit channel entry and ignores stale timeout callbacks", () => {
+  const channels = defaultNames.slice(0, 12).map((name, index) => ({
+    name,
+    videos: [{ id: `video-${String(index).padStart(6, "0")}`, title: name, duration: 60 }]
+  }));
+  const app = createApp({ channels, playHistory: {} }, { native: false });
+  const [handleKeydown] = app.context.window.listeners.keydown;
+  const enter = (key, extra = {}) => handleKeydown({
+    type: "keydown",
+    key,
+    preventDefault() {},
+    ...extra
+  });
+
+  enter("1");
+  const staleTimer = app.timers.at(-1);
+  assert.equal(app.elements.get("channelNumber").textContent, "01");
+  assert.equal(app.elements.get("channelNumber").getAttribute("data-channel-entry"), "true");
+  enter("2");
+  const currentTimer = app.timers.at(-1);
+  assert.equal(staleTimer.cancelled, true);
+  assert.equal(currentTimer.delay, 2000);
+  assert.equal(app.elements.get("channelNumber").textContent, "12");
+  assert.equal(app.state().playback.channelId, app.state().channels[0].id);
+
+  staleTimer.callback();
+  assert.equal(app.state().playback.channelId, app.state().channels[0].id);
+  assert.equal(app.elements.get("channelNumber").textContent, "12");
+  currentTimer.callback();
+  assert.equal(app.state().playback.channelId, app.state().channels[11].id);
+  assert.equal(app.elements.get("channelNumber").textContent, "12");
+  assert.equal(app.elements.get("channelNumber").getAttribute("data-channel-entry"), null);
+});
+
+test("repeated digit keydown does not corrupt a pending channel entry", () => {
+  const app = createApp({
+    channels: defaultNames.slice(0, 2).map((name, index) => ({
+      name,
+      videos: [{ id: `video-${String(index).padStart(6, "0")}`, title: name, duration: 60 }]
+    })),
+    playHistory: {}
+  }, { native: false });
+  const [handleKeydown] = app.context.window.listeners.keydown;
+  const enter = (key, repeat = false) => handleKeydown({
+    type: "keydown", key, repeat, preventDefault() {}
+  });
+
+  enter("2");
+  const timer = app.timers.at(-1);
+  enter("2", true);
+  assert.equal(app.timers.at(-1), timer);
+  assert.equal(app.elements.get("channelNumber").textContent, "02");
+  timer.callback();
+  assert.equal(app.state().playback.channelId, app.state().channels[1].id);
+});
+
+test("channel entry ignores text-field digits and restores the current number for invalid input", () => {
+  const app = createApp({
+    channels: defaultNames.slice(0, 2).map((name, index) => ({
+      name,
+      videos: [{ id: `video-${String(index).padStart(6, "0")}`, title: name, duration: 60 }]
+    })),
+    playHistory: {}
+  }, { native: false });
+  const [handleKeydown] = app.context.window.listeners.keydown;
+  const enter = (key, extra = {}) => handleKeydown({
+    type: "keydown", key, preventDefault() {}, ...extra
+  });
+
+  enter("2", { target: { tagName: "INPUT" } });
+  assert.equal(app.timers.length, 0);
+  enter("9");
+  enter("9");
+  assert.equal(app.elements.get("channelNumber").textContent, "99");
+  app.timers.at(-1).callback();
+  assert.equal(app.state().playback.channelId, app.state().channels[0].id);
+  assert.equal(app.elements.get("channelNumber").textContent, "01");
+});
+
+test("native fullscreen digit events work independently of WebView focus", () => {
+  const app = createApp({
+    channels: defaultNames.slice(0, 2).map((name, index) => ({
+      name,
+      videos: [{ id: `video-${String(index).padStart(6, "0")}`, title: name, duration: 60 }]
+    })),
+    playHistory: {}
+  }, { userAgent: "Mozilla/5.0 (Linux; Android 7.1.2)" });
+  app.elements.get("tvMenuDialog").close();
+  const [handleDigit] = app.context.window.listeners["tv-digit"];
+  handleDigit({ type: "tv-digit", detail: { digit: "2" }, preventDefault() {} });
+  assert.equal(app.elements.get("channelNumber").textContent, "02");
+  app.timers.find(timer => timer.delay === 2000).callback();
+  assert.equal(app.state().playback.channelId, app.state().channels[1].id);
+});
+
 test("TV playback controls hide after 5.5 seconds and remote input reveals them", () => {
   const app = createApp({
     channels: [{ name: "First", videos: [{ id: "abcdefghijk", title: "First video", duration: 60 }] }],

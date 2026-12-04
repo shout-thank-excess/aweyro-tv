@@ -102,6 +102,7 @@ html.tv-mode,html.tv-mode body{width:100%;height:100%;overflow:hidden}
 .tv-mode .channel-controls>div{min-width:94px;text-align:left}
 .tv-mode .channel-controls>div small{display:block;font-size:.66rem;letter-spacing:.15em}
 .tv-mode .channel-controls strong{font-size:1.35rem}
+.channel-controls strong[data-channel-entry="true"]{color:var(--accent)}
 .tv-mode .channel-controls button,.tv-mode .channel-controls .primary{min-width:52px;min-height:52px;border:1px solid #8295b0;border-radius:50%;background:#2b384b;color:#f3f6fc;font-size:1.1rem}
 .tv-mode .channel-controls .primary{border-radius:10px;background:var(--accent);color:var(--accent-text)}
 .tv-mode .channel-help{margin-top:12px;padding-right:4px;color:#cad3df;font-size:.72rem;letter-spacing:.04em}
