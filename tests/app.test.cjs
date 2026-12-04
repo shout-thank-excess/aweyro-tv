@@ -21,6 +21,7 @@ function createApp(savedState, options = {}) {
     className: "",
     disabled: false,
     hidden: false,
+    tagName: "DIV",
     open: false,
     innerHTML: "",
     textContent: "",
@@ -38,6 +39,7 @@ function createApp(savedState, options = {}) {
     close() { this.open = false; }
   });
   const document = {
+    activeElement: null,
     getElementById(id) {
       if (!elements.has(id)) elements.set(id, makeElement());
       return elements.get(id);
@@ -759,8 +761,10 @@ test("TV remote MENU opens the drawer and Up switches channels after it closes",
       { name: "First", videos: [{ id: "abcdefghijk", title: "First video", duration: 60 }] },
       { name: "Second", videos: [{ id: "abcdefghijl", title: "Second video", duration: 60 }] }
     ],
+    playback: { channelId: "first", videoId: "abcdefghijk" },
     playHistory: {}
   }, { Object: legacyObject, userAgent: "Mozilla/5.0 (Linux; Android 7.1.2)" });
+  app.context.openTvMenu();
   assert.equal(app.document.documentElement.classList.contains("tv-mode"), true);
   assert.equal(app.elements.get("tvMenuDialog").open, true);
   assert.equal(app.elements.get("tvChannelList").children.length, 30);
@@ -777,6 +781,89 @@ test("TV remote MENU opens the drawer and Up switches channels after it closes",
   assert.equal(app.state().playback.videoId, "abcdefghijl");
   assert.equal(app.elements.get("channelLabel").textContent, "Second");
   assert.equal(app.elements.get("channelNumber").textContent, "02");
+});
+
+test("TV number keys show digits and switch to a matching channel after 4.5 seconds idle", () => {
+  const app = createApp({
+    channels: [
+      { name: "First", videos: [{ id: "abcdefghijk", title: "First video", duration: 60 }] },
+      { name: "Second", videos: [{ id: "abcdefghijl", title: "Second video", duration: 60 }] }
+    ],
+    playHistory: {}
+  }, { userAgent: "Mozilla/5.0 (Linux; Android 7.1.2)" });
+  app.elements.get("tvMenuDialog").close();
+
+  const key = value => app.context.handleTvRemoteKey({
+    key: value,
+    preventDefault() { this.prevented = true; }
+  });
+  key("0");
+  assert.equal(app.elements.get("channelTuneNumber").textContent, "0");
+  assert.equal(app.elements.get("channelTuneIndicator").hidden, false);
+  key("2");
+  assert.equal(app.elements.get("channelTuneNumber").textContent, "02");
+  const timers = app.timers.filter(timer => timer.delay === 4500);
+  assert.equal(timers.length, 2);
+  assert.equal(timers[0].cancelled, true);
+  assert.equal(timers[1].cancelled, undefined);
+  timers[1].callback();
+
+  assert.equal(app.elements.get("channelTuneIndicator").hidden, true);
+  assert.equal(app.state().playback.channelId, app.state().channels[1].id);
+  assert.equal(app.elements.get("channelLabel").textContent, "Second");
+  assert.equal(app.elements.get("videoTitle").textContent, "Second video");
+  assert.equal(app.elements.get("channelNumber").textContent, "02");
+});
+
+test("TV number entry clears unmatched channels without changing current playback", () => {
+  const app = createApp({
+    channels: [
+      { name: "First", videos: [{ id: "abcdefghijk", title: "First video", duration: 60 }] },
+      { name: "Second", videos: [{ id: "abcdefghijl", title: "Second video", duration: 60 }] }
+    ],
+    playback: { channelId: "first", videoId: "abcdefghijk" },
+    playHistory: {}
+  }, { userAgent: "Mozilla/5.0 (Linux; Android 7.1.2)" });
+  app.elements.get("tvMenuDialog").close();
+  app.context.handleTvRemoteKey({ key: "9", preventDefault() {} });
+  app.context.handleTvRemoteKey({ key: "9", preventDefault() {} });
+  const timers = app.timers.filter(timer => timer.delay === 4500);
+  const timer = timers[timers.length - 1];
+  assert.equal(app.elements.get("channelTuneNumber").textContent, "99");
+  timer.callback();
+
+  assert.equal(app.elements.get("channelTuneIndicator").hidden, true);
+  assert.equal(app.elements.get("channelTuneNumber").textContent, "");
+  assert.equal(app.state().playback.channelId, app.state().channels[0].id);
+  assert.equal(app.elements.get("channelNumber").textContent, "01");
+});
+
+test("now-playing labels follow video and channel selection and clear without playback", () => {
+  const app = createApp({
+    channels: [
+      { name: "First", videos: [
+        { id: "abcdefghijk", title: "First video", duration: 60 },
+        { id: "abcdefghijl", title: "Next video", duration: 60 }
+      ] },
+      { name: "Second", videos: [{ id: "abcdefghijm", title: "Other channel video", duration: 60 }] }
+    ],
+    playback: { channelId: "first", videoId: "abcdefghijk" },
+    playHistory: {}
+  });
+  assert.equal(app.elements.get("videoTitle").textContent, "First video");
+  assert.equal(app.elements.get("channelLabel").textContent, "First");
+
+  app.context.playAt(0, 1);
+  assert.equal(app.elements.get("videoTitle").textContent, "Next video");
+  assert.equal(app.elements.get("channelLabel").textContent, "First");
+
+  app.context.playAt(1, 0);
+  assert.equal(app.elements.get("videoTitle").textContent, "Other channel video");
+  assert.equal(app.elements.get("channelLabel").textContent, "Second");
+
+  vm.runInNewContext("delete state.playback.videoId; render()", app.context);
+  assert.equal(app.elements.get("videoTitle").textContent, "Nothing playing");
+  assert.equal(app.elements.get("channelLabel").textContent, "Choose a channel");
 });
 
 test("TV playback controls hide after 5.5 seconds and remote input reveals them", () => {
