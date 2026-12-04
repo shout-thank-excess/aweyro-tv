@@ -1,6 +1,6 @@
 {
   "$schema": "../../../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Veyro TV",
+  "productName": "Aweyro TV",
   "version": "2.4.0",
   "identifier": "com.mytv.app",
   "build": {
@@ -13,7 +13,7 @@
     "withGlobalTauri": false,
     "windows": [
       {
-        "title": "Veyro TV",
+        "title": "Aweyro TV",
         "width": 800,
         "height": 600,
         "resizable": true,

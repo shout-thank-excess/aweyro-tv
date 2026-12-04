@@ -1,4 +1,4 @@
-/* Veyro TV 2.4 — local-first TV surfer with bounded batch discovery. */
+/* Aweyro TV 2.4 — local-first TV surfer with bounded batch discovery. */
 const STORE = "my-tv-2.0-state";
 const DISCOVERY_BATCH_SIZE = 10;
 const DAILY_NEW_VIDEO_LIMIT = 50;
@@ -127,7 +127,7 @@ const UI_TEXT = {
     nothingPlaying: "Nothing playing", chooseChannel: "Choose a channel", previous: "Previous channel",
     next: "Next channel", channel: "CHANNEL", channelHelp: "UP / DOWN · SWITCH CHANNELS",
     lineup: "YOUR LINEUP", noChannels: "No channels yet. Create one to get started.",
-    footer: "Veyro TV · Data stays on this device.", appSettings: "Settings",
+    footer: "Aweyro TV · Data stays on this device.", appSettings: "Settings",
     automaticDiscovery: "Automatic discovery", checkingQueues: "Checking channel queues…",
     discoveryHelp: "Fills channels with videos using YouTube search. Availability varies.",
     discoverNow: "Discover now", interfaceLanguage: "Interface language",
@@ -139,7 +139,7 @@ const UI_TEXT = {
     videoPlaceholder: "Paste a YouTube video URL", addVideo: "Add video",
     ocean: "Ocean blue", forest: "Forest green", violet: "Violet", sunset: "Sunset orange", rose: "Rose",
     languageSaved: "Settings saved. Language changes apply to future discovery; existing queues are kept.",
-    menuTitle: "VEYRO TV", menuSubtitle: "PERSONAL TV", useRemote: "Use the remote to choose a channel.",
+    menuTitle: "AWEYRO TV", menuSubtitle: "PERSONAL TV", useRemote: "Use the remote to choose a channel.",
     movies: "Movies", waitingVideos: "Waiting for videos", playing: "PLAYING",
     welcomeTitle: "Your TV, your channels."
   },
@@ -148,7 +148,7 @@ const UI_TEXT = {
     nothingPlaying: "Nada en reproducción", chooseChannel: "Elige un canal", previous: "Canal anterior",
     next: "Canal siguiente", channel: "CANAL", channelHelp: "ARRIBA / ABAJO · CAMBIAR CANAL",
     lineup: "TUS CANALES", noChannels: "Aún no hay canales. Crea uno para empezar.",
-    footer: "Veyro TV · Los datos permanecen en este dispositivo.", appSettings: "Ajustes",
+    footer: "Aweyro TV · Los datos permanecen en este dispositivo.", appSettings: "Ajustes",
     automaticDiscovery: "Búsqueda automática", checkingQueues: "Comprobando canales…",
     discoveryHelp: "Busca videos para los canales en YouTube. La disponibilidad puede variar.",
     discoverNow: "Buscar ahora", interfaceLanguage: "Idioma de la interfaz",
@@ -160,7 +160,7 @@ const UI_TEXT = {
     videoPlaceholder: "Pega la URL de un video de YouTube", addVideo: "Añadir video",
     ocean: "Azul océano", forest: "Verde bosque", violet: "Violeta", sunset: "Naranja atardecer", rose: "Rosa",
     languageSaved: "Ajustes guardados. El idioma se aplica a futuras búsquedas; se conservan las listas.",
-    menuTitle: "VEYRO TV", menuSubtitle: "TELEVISIÓN PERSONAL", useRemote: "Usa el mando para elegir un canal.",
+    menuTitle: "AWEYRO TV", menuSubtitle: "TELEVISIÓN PERSONAL", useRemote: "Usa el mando para elegir un canal.",
     movies: "Películas", waitingVideos: "Esperando videos", playing: "REPRODUCIENDO",
     welcomeTitle: "Tu TV, tus canales."
   },
@@ -169,7 +169,7 @@ const UI_TEXT = {
     nothingPlaying: "कुछ नहीं चल रहा", chooseChannel: "चैनल चुनें", previous: "पिछला चैनल",
     next: "अगला चैनल", channel: "चैनल", channelHelp: "ऊपर / नीचे · चैनल बदलें",
     lineup: "आपके चैनल", noChannels: "अभी कोई चैनल नहीं है। शुरू करने के लिए चैनल बनाएं।",
-    footer: "Veyro TV · डेटा इसी डिवाइस पर रहता है।", appSettings: "सेटिंग्स",
+    footer: "Aweyro TV · डेटा इसी डिवाइस पर रहता है।", appSettings: "सेटिंग्स",
     automaticDiscovery: "स्वचालित खोज", checkingQueues: "चैनल सूची जाँची जा रही है…",
     discoveryHelp: "YouTube खोज से चैनलों के लिए वीडियो ढूँढें। उपलब्धता अलग हो सकती है।",
     discoverNow: "अभी खोजें", interfaceLanguage: "ऐप की भाषा",
@@ -181,7 +181,7 @@ const UI_TEXT = {
     videoPlaceholder: "YouTube वीडियो URL डालें", addVideo: "वीडियो जोड़ें",
     ocean: "समुद्री नीला", forest: "वन हरा", violet: "बैंगनी", sunset: "सूर्यास्त नारंगी", rose: "गुलाबी",
     languageSaved: "सेटिंग्स सहेजी गईं। भाषा आगे की खोज पर लागू होगी; मौजूदा सूची सुरक्षित है।",
-    menuTitle: "VEYRO TV", menuSubtitle: "आपका टीवी", useRemote: "चैनल चुनने के लिए रिमोट का उपयोग करें।",
+    menuTitle: "AWEYRO TV", menuSubtitle: "आपका टीवी", useRemote: "चैनल चुनने के लिए रिमोट का उपयोग करें।",
     movies: "फ़िल्में", waitingVideos: "वीडियो की प्रतीक्षा", playing: "चल रहा है",
     welcomeTitle: "आपका टीवी, आपके चैनल।"
   },
@@ -190,7 +190,7 @@ const UI_TEXT = {
     nothingPlaying: "لا يوجد تشغيل", chooseChannel: "اختر قناة", previous: "القناة السابقة",
     next: "القناة التالية", channel: "القناة", channelHelp: "أعلى / أسفل · تغيير القناة",
     lineup: "قنواتك", noChannels: "لا توجد قنوات بعد. أنشئ قناة للبدء.",
-    footer: "Veyro TV · تبقى البيانات على هذا الجهاز.", appSettings: "الإعدادات",
+    footer: "Aweyro TV · تبقى البيانات على هذا الجهاز.", appSettings: "الإعدادات",
     automaticDiscovery: "اكتشاف تلقائي", checkingQueues: "جارٍ التحقق من القنوات…",
     discoveryHelp: "ابحث عن مقاطع للقنوات عبر YouTube. قد يختلف التوفر.",
     discoverNow: "اكتشف الآن", interfaceLanguage: "لغة الواجهة",
@@ -202,7 +202,7 @@ const UI_TEXT = {
     videoPlaceholder: "ألصق رابط فيديو YouTube", addVideo: "إضافة فيديو",
     ocean: "أزرق محيطي", forest: "أخضر غابي", violet: "بنفسجي", sunset: "برتقالي الغروب", rose: "وردي",
     languageSaved: "تم حفظ الإعدادات. تُطبّق اللغة على عمليات البحث القادمة مع الاحتفاظ بالقوائم الحالية.",
-    menuTitle: "VEYRO TV", menuSubtitle: "تلفزيونك الشخصي", useRemote: "استخدم جهاز التحكم لاختيار قناة.",
+    menuTitle: "AWEYRO TV", menuSubtitle: "تلفزيونك الشخصي", useRemote: "استخدم جهاز التحكم لاختيار قناة.",
     movies: "أفلام", waitingVideos: "بانتظار مقاطع الفيديو", playing: "يُعرض الآن",
     welcomeTitle: "تلفزيونك، قنواتك."
   }
@@ -1612,7 +1612,7 @@ $("channelForm").onsubmit = event => {
   const name = $("channelName").value.trim();
   const topic = $("channelTopic").value.trim() || name;
   if (state.channels.length >= 50) {
-    message("Veyro TV supports up to 50 channels.");
+    message("Aweyro TV supports up to 50 channels.");
     return;
   }
   if (!name || state.channels.some(channel => channel.name.toLowerCase() === name.toLowerCase())) {

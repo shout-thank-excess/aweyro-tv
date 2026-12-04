@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title description">
-  <title id="title">Veyro TV Android TV player UI mockup</title>
-  <desc id="description">Representative mockup of the fullscreen Veyro TV player with its remote-opened channel menu. This is not a screenshot from a device.</desc>
+  <title id="title">Aweyro TV Android TV player UI mockup</title>
+  <desc id="description">Representative mockup of the fullscreen Aweyro TV player with its remote-opened channel menu. This is not a screenshot from a device.</desc>
   <defs>
     <linearGradient id="sky" x2="0" y2="1">
       <stop stop-color="#101a30"/>
@@ -42,7 +42,7 @@
 
   <rect x="0" y="0" width="454" height="900" fill="url(#drawer)"/>
   <path d="M453 0v900" stroke="#ffffff" stroke-opacity=".14"/>
-  <text x="38" y="68" fill="#f3f6fc" font-family="Arial,sans-serif" font-size="32" font-weight="800" letter-spacing="2">VEYRO TV</text>
+  <text x="38" y="68" fill="#f3f6fc" font-family="Arial,sans-serif" font-size="32" font-weight="800" letter-spacing="2">AWEYRO TV</text>
   <text x="389" y="66" fill="#cbd3df" font-family="Arial,sans-serif" font-size="31">×</text>
   <text x="38" y="99" fill="#91a2ba" font-family="Arial,sans-serif" font-size="13" font-weight="700" letter-spacing="2">PERSONAL TV</text>
 

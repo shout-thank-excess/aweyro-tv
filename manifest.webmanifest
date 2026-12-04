@@ -1,7 +1,7 @@
 {
-  "name": "Veyro TV",
-  "short_name": "Veyro TV",
-  "description": "Veyro TV: a personal, local-first TV-style YouTube channel surfer.",
+  "name": "Aweyro TV",
+  "short_name": "Aweyro TV",
+  "description": "Aweyro TV: a personal, local-first TV-style YouTube channel surfer.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#10131b",

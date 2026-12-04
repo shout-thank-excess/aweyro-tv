@@ -1,16 +1,16 @@
-# Veyro TV
+# Aweyro TV
 
 **A remote-first TV channel surfer for Android TV and Linux.**
 
-Veyro TV turns YouTube search results into numbered, customizable channel queues with a simple TV guide. Its Android TV experience follows the familiar set-top-box model: fullscreen playback, a channel list, and menus made for a remote.
+Aweyro TV turns YouTube search results into numbered, customizable channel queues with a simple TV guide. Its Android TV experience follows the familiar set-top-box model: fullscreen playback, a channel list, and menus made for a remote.
 
-![Veyro TV fullscreen player and remote-opened channel menu mockup](assets/veyro-tv-ui-mockup.svg)
+![Aweyro TV fullscreen player and remote-opened channel menu mockup](assets/veyro-tv-ui-mockup.svg)
 
 *Representative UI mockup, not a device screenshot.*
 
 [**Downloads and releases**](https://github.com/shout-thank-excess/Veyro-tv/releases) · [Source code](https://github.com/shout-thank-excess/Veyro-tv) · [Dependency notices](THIRD_PARTY_NOTICES.md)
 
-Veyro TV project code is licensed under [GNU GPL-3.0-or-later](LICENSE). Third-party dependencies and their license notices remain under their respective terms; see `THIRD_PARTY_NOTICES.md` and `licenses/`.
+Aweyro TV project code is licensed under [GNU GPL-3.0-or-later](LICENSE). Third-party dependencies and their license notices remain under their respective terms; see `THIRD_PARTY_NOTICES.md` and `licenses/`.
 
 ## Platforms
 
@@ -26,17 +26,17 @@ Android 7 behavior has been checked in an Android TV emulator. Physical TV and L
 - Starts fullscreen on Android TV and supports remote-first channel switching, guide browsing, and settings.
 - Offers first-run setup for interface language, discovery language, and theme; settings persist and remain changeable later.
 - Automatically discovers videos for built-in or custom channel collections and plays through a queue with a TV guide.
-- Keeps channel and playback state local to each device. Veyro TV does not download videos or provide licensed broadcast channels.
+- Keeps channel and playback state local to each device. Aweyro TV does not download videos or provide licensed broadcast channels.
 
 ## Screenshots
 
-These are captures of the running Veyro TV app, not photographs of a physical TV. Platform labels identify the Android TV emulator.
+These are captures of the running Aweyro TV app, not photographs of a physical TV. Platform labels identify the Android TV emulator.
 
-![Veyro TV Android TV first-run language and theme setup](assets/screenshots/veyro-tv-android-first-run.png)
+![Aweyro TV Android TV first-run language and theme setup](assets/screenshots/veyro-tv-android-first-run.png)
 
-![Veyro TV Android TV remote-opened channel menu](assets/screenshots/veyro-tv-android-channel-menu.png)
+![Aweyro TV Android TV remote-opened channel menu](assets/screenshots/veyro-tv-android-channel-menu.png)
 
-![Veyro TV Android TV guide and channel queue](assets/screenshots/veyro-tv-android-guide.png)
+![Aweyro TV Android TV guide and channel queue](assets/screenshots/veyro-tv-android-guide.png)
 
 ## Run on Linux
 
@@ -55,7 +55,7 @@ These are captures of the running Veyro TV app, not photographs of a physical TV
 
 4. Open **http://localhost:8000** in a browser and keep the terminal open while using the app.
 
-Prebuilt Linux x86_64 AppImage downloads are published with the [Veyro TV releases](https://github.com/shout-thank-excess/Veyro-tv/releases). The AppImage was built on CachyOS Linux; other distributions may need GTK 3 and WebKitGTK 4.1 runtime packages.
+Prebuilt Linux x86_64 AppImage downloads are published with the [Aweyro TV releases](https://github.com/shout-thank-excess/Veyro-tv/releases). The AppImage was built on CachyOS Linux; other distributions may need GTK 3 and WebKitGTK 4.1 runtime packages.
 
 ## Channels, language, and guide
 
@@ -77,7 +77,7 @@ On Android, the app opens in an immersive, full-screen player layout. Playback t
 
 The Android frontend is bundled for Chromium 53, the WebView version commonly shipped with Android 7, with compatibility shims for older JavaScript and DOM APIs. Android also uses an ES5-compatible Tauri IPC bridge because WebView 53 cannot parse Tauri's newer injected IPC script.
 
-The Android build pins Jackson to 2.14.3 because 2.15.3 references `java.lang.BootstrapMethodError`, which is unavailable on Android 7 and caused startup to crash. The coral, plum, and green Veyro TV icon is authored in `assets/my-tv-icon.svg`; Android 7-compatible density-specific launcher icons are in the Android app's `mipmap-*` resources.
+The Android build pins Jackson to 2.14.3 because 2.15.3 references `java.lang.BootstrapMethodError`, which is unavailable on Android 7 and caused startup to crash. The coral, plum, and green Aweyro TV icon is authored in `assets/my-tv-icon.svg`; Android 7-compatible density-specific launcher icons are in the Android app's `mipmap-*` resources.
 
 ### Build an Android APK
 
@@ -101,7 +101,7 @@ The universal APK is written under `src-tauri/gen/android/app/build/outputs/apk/
 
 ## Search and playback limitations
 
-The website's open-source `yt-dlp` client and the Android app's native YouTube search rely on interfaces that are not official stable search APIs. YouTube can change those interfaces, block requests, or restrict embedding for individual videos. Search results are not a guarantee that every video will play. Veyro TV does not download videos; playback uses YouTube's embedded player.
+The website's open-source `yt-dlp` client and the Android app's native YouTube search rely on interfaces that are not official stable search APIs. YouTube can change those interfaces, block requests, or restrict embedding for individual videos. Search results are not a guarantee that every video will play. Aweyro TV does not download videos; playback uses YouTube's embedded player.
 
 The Movies category searches for movie-related uploads; results may include trailers, clips, or films of varying availability. The app cannot guarantee full-length films or 24 hours of playback from the discovered queue.
 

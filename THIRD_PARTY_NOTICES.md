@@ -1,6 +1,6 @@
 # Third-party notices
 
-Veyro TV uses third-party software. This file records direct runtime and build dependencies; it does not grant rights to the Veyro TV project itself.
+Aweyro TV uses third-party software. This file records direct runtime and build dependencies; it does not grant rights to the Aweyro TV project itself.
 
 ## JavaScript
 
@@ -19,4 +19,4 @@ Rust dependencies are declared and version-locked in `src-tauri/Cargo.toml` and 
 
 Android dependencies are declared in `src-tauri/gen/android/app/build.gradle.kts`. The built APK retains license metadata for included libraries where provided by those packages; review upstream notices for AndroidX, Android Gradle, Kotlin, and Material Components dependencies before redistribution.
 
-Veyro TV's own project code is licensed under GPL-3.0-or-later. This does not change the separate licenses and notices for third-party components documented above.
+Aweyro TV's own project code is licensed under GPL-3.0-or-later. This does not change the separate licenses and notices for third-party components documented above.
