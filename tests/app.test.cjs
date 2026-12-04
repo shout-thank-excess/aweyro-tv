@@ -33,6 +33,7 @@ function createApp(savedState, options = {}) {
     getAttribute(name) { return this.attributes[name] || null; },
     setCustomValidity() {},
     reportValidity() {},
+    focus() { this.focused = true; },
     showModal() { this.open = true; },
     close() { this.open = false; }
   });
@@ -77,7 +78,7 @@ function createApp(savedState, options = {}) {
   for (const name of options.pendingNames || []) delete blocked[name];
   const attempts = Object.fromEntries([...completedNames].map(name => [name, 5]));
   for (const name of options.pendingNames || []) attempts[name] = 0;
-  const storage = new Map([["my-tv-2.0-state", JSON.stringify({
+  const storage = new Map(options.firstRun ? [] : [["my-tv-2.0-state", JSON.stringify({
     ...savedState,
     discoveryRuns: savedState.discoveryRuns || {
       [dateKey]: Object.fromEntries([...completedNames].map(name => [name, 0]))
@@ -612,6 +613,75 @@ test("first run uses Any language and starts automatic discovery without blockin
   const restored = createApp(saved);
   assert.equal(restored.state().preferences.uiLanguage, "es");
   assert.equal(restored.state().preferences.theme, "forest");
+});
+
+test("Android first launch saves the chosen language and theme before discovery", async () => {
+  const discoveryCalls = [];
+  const videos = Array.from({ length: 10 }, (_, index) => ({
+    id: `setupvideo${String(index).padStart(3, "0")}`,
+    title: `Setup video ${index}`,
+    duration: 600
+  }));
+  const app = createApp({ channels: [], playHistory: {} }, {
+    firstRun: true,
+    native: true,
+    userAgent: "Android TV",
+    pendingNames: ["Movies"],
+    invoke: async (...args) => {
+      discoveryCalls.push(args);
+      return { results: { Movies: videos }, errors: {} };
+    }
+  });
+
+  assert.equal(app.elements.get("firstRunDialog").open, true);
+  assert.equal(app.elements.get("firstRunUiLanguageChoice").focused, true);
+  assert.ok(app.elements.get("firstRunLanguage").children.length >= 180);
+  assert.equal(app.state().preferences.languageSetupComplete, false);
+  assert.equal(discoveryCalls.length, 0);
+
+  app.elements.get("firstRunUiLanguageChoice").onclick();
+  assert.equal(app.elements.get("firstRunChoiceDialog").open, true);
+  app.elements.get("firstRunChoiceOptions").children.find(option => option.value === "es").onclick();
+  assert.equal(app.elements.get("firstRunUiLanguage").value, "es");
+  assert.equal(app.elements.get("firstRunUiLanguageChoice").textContent, "Español");
+
+  app.elements.get("firstRunLanguageChoice").onclick();
+  assert.ok(app.elements.get("firstRunChoiceOptions").children.length >= 180);
+  app.elements.get("firstRunChoiceOptions").children.find(option => option.value === "es").onclick();
+  app.elements.get("firstRunThemeChoice").onclick();
+  app.elements.get("firstRunChoiceOptions").children.find(option => option.value === "forest").onclick();
+
+  vm.runInNewContext(
+    "state.discoveryAttempts[localDateKey()] = Object.fromEntries(state.channels.map(channel => [channel.name, 5])); state.discoveryAttempts[localDateKey()].Movies = 0",
+    app.context
+  );
+  app.elements.get("firstRunForm").onsubmit({ preventDefault() {} });
+  await new Promise(resolve => setImmediate(resolve));
+
+  assert.equal(app.elements.get("firstRunDialog").open, false);
+  assert.equal(app.state().preferences.searchLanguage, "es");
+  assert.equal(app.state().preferences.uiLanguage, "es");
+  assert.equal(app.state().preferences.theme, "forest");
+  assert.equal(discoveryCalls.length, 1);
+  assert.equal(discoveryCalls[0][1].preferredLanguage, "Spanish");
+
+  const saved = JSON.parse(app.storage.get("my-tv-2.0-state"));
+  const returningUser = createApp(saved, {
+    native: true,
+    userAgent: "Android TV",
+    pendingNames: []
+  });
+  assert.equal(returningUser.document.getElementById("firstRunDialog").open, false);
+  returningUser.elements.get("settingsBtn").onclick();
+  assert.equal(returningUser.elements.get("settingsDialog").open, true);
+  returningUser.elements.get("settingsLanguage").value = "French";
+  returningUser.elements.get("settingsUiLanguage").value = "ar";
+  returningUser.elements.get("settingsTheme").value = "rose";
+  returningUser.elements.get("settingsForm").onsubmit({ preventDefault() {} });
+  assert.equal(returningUser.state().preferences.searchLanguage, "fr");
+  assert.equal(returningUser.state().preferences.uiLanguage, "ar");
+  assert.equal(returningUser.state().preferences.theme, "rose");
+  assert.equal(returningUser.state().preferences.languageSetupComplete, true);
 });
 
 test("Discover now saves the selected language before sending discovery requests", async () => {

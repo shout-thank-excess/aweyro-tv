@@ -37,6 +37,23 @@ dialog{max-height:min(90dvh,780px);overflow:auto}
 .settings-section .hint{margin:0}
 .settings-section select{width:100%}
 @media(max-width:620px){.guide-dialog .guide-program{grid-template-columns:1fr}}
+.first-run-dialog{width:min(560px,calc(100% - 32px));max-height:88vh;padding:28px}
+.first-run-dialog .dialog-card{gap:16px}
+.first-run-dialog .hint{font-size:1rem}
+.first-run-dialog label{font-weight:700}
+.first-run-dialog select[hidden]{display:none}
+.first-run-dialog button{min-height:56px;font-size:1.05rem}
+.first-run-dialog button{min-width:190px}
+.first-run-dialog .first-run-choice{width:100%;text-align:left}
+.first-run-dialog :focus{outline:3px solid var(--accent);outline-offset:3px}
+.first-run-dialog[open] .dialog-card{animation:tv-menu-enter .16s ease-out}
+.first-run-choice-dialog{width:min(560px,calc(100% - 32px));max-height:88vh;padding:28px}
+.first-run-choice-dialog .dialog-card{gap:16px}
+.first-run-choice-dialog :focus{outline:3px solid var(--accent);outline-offset:3px}
+.first-run-choice-options{display:flex;flex-direction:column;gap:8px;max-height:65vh;overflow:auto}
+.first-run-choice-options button{min-height:52px;text-align:left}
+.first-run-choice-options button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+@media(prefers-reduced-motion:reduce){.first-run-dialog[open] .dialog-card{animation:none}}
 
 .tv-menu-button{display:none}
 .tv-menu-dialog{width:28.5vw;min-width:340px;max-width:456px;height:100vh;max-height:100vh;margin:0 auto 0 0;padding:28px 24px;border:0;border-right:1px solid #ffffff20;border-radius:0;background:#151e2cf5;box-shadow:10px 0 36px #0005}

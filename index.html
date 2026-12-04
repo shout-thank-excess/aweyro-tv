@@ -103,6 +103,33 @@
       </section>
     </div>
   </dialog>
+  <dialog id="firstRunDialog" class="first-run-dialog">
+    <form id="firstRunForm" class="dialog-card" method="dialog">
+      <header class="dialog-head">
+        <h2>Set up your TV</h2>
+      </header>
+      <p class="hint">Choose your interface language, video discovery language, and theme. Use up/down to move and OK to open or choose an option. Veyro TV saves your choices before it starts finding videos. You can change them later in Settings.</p>
+      <label for="firstRunUiLanguageChoice">Interface language</label>
+      <select id="firstRunUiLanguage" hidden tabindex="-1" aria-hidden="true"></select>
+      <button id="firstRunUiLanguageChoice" class="first-run-choice" type="button" autofocus>English</button>
+      <label for="firstRunLanguageChoice">Video discovery language</label>
+      <select id="firstRunLanguage" hidden tabindex="-1" aria-hidden="true"></select>
+      <button id="firstRunLanguageChoice" class="first-run-choice" type="button">Any language</button>
+      <label for="firstRunThemeChoice">App theme</label>
+      <select id="firstRunTheme" hidden tabindex="-1" aria-hidden="true">
+      </select>
+      <button id="firstRunThemeChoice" class="first-run-choice" type="button">Ocean blue</button>
+      <div class="dialog-actions">
+        <button class="primary" type="submit">Save and discover</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="firstRunChoiceDialog" class="first-run-choice-dialog">
+    <div class="dialog-card">
+      <div class="dialog-head"><h2 id="firstRunChoiceTitle"></h2><button id="closeFirstRunChoice" class="quiet" type="button" aria-label="Close choices">×</button></div>
+      <div id="firstRunChoiceOptions" class="first-run-choice-options"></div>
+    </div>
+  </dialog>
   <dialog id="guideDialog" class="guide-dialog">
     <div class="dialog-card">
       <div class="dialog-head"><h2 id="guideTitle">Channel guide</h2><button id="closeGuide" class="quiet" type="button" aria-label="Close guide">×</button></div>

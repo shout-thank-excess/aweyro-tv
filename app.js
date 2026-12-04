@@ -113,7 +113,14 @@ const LANGUAGE_CODE_BY_NAME = objectEntries(LANGUAGE_NAME).reduce((codes, [code,
 }, {});
 const AUTO_RETRY_DELAYS_MS = [15000, 60000, 300000];
 const THEME_PRESETS = ["ocean", "forest", "violet", "sunset", "rose"];
+const THEME_OPTIONS = [["ocean", "Ocean blue"], ["forest", "Forest green"], ["violet", "Violet"], ["sunset", "Sunset orange"], ["rose", "Rose"]];
 const UI_LANGUAGES = ["en", "es", "hi", "ar"];
+const UI_LANGUAGE_OPTIONS = [["en", "English"], ["es", "Español"], ["hi", "हिन्दी"], ["ar", "العربية"]];
+const FIRST_RUN_CHOICE_TITLES = {
+  firstRunUiLanguage: "Interface language",
+  firstRunLanguage: "Video discovery language",
+  firstRunTheme: "App theme"
+};
 const UI_TEXT = {
   en: {
     settings: "Settings", guide: "Guide", channels: "Channels", nowPlaying: "NOW PLAYING",
@@ -288,7 +295,8 @@ function displayChannelName(channel) {
 function loadState() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(STORE)); } catch {}
-  if (!saved || !Array.isArray(saved.channels)) saved = { channels: [], playHistory: {} };
+  const firstLaunch = !saved || !Array.isArray(saved.channels);
+  if (firstLaunch) saved = { channels: [], playHistory: {} };
 
   const usedIds = new Set();
   saved.channels = saved.channels
@@ -325,8 +333,8 @@ function loadState() {
   saved.discoveryAttempts ||= {};
   saved.discoveryBlocked ||= {};
   saved.preferences ||= {};
-  if (typeof saved.preferences.languageSetupComplete !== "boolean" || !saved.preferences.languageSetupComplete) {
-    saved.preferences.languageSetupComplete = true;
+  if (typeof saved.preferences.languageSetupComplete !== "boolean") {
+    saved.preferences.languageSetupComplete = !firstLaunch;
   }
   saved.preferences.searchLanguage = normalizeSearchLanguage(saved.preferences.searchLanguage) || "auto";
   if (!THEME_PRESETS.includes(saved.preferences.theme)) saved.preferences.theme = "ocean";
@@ -833,8 +841,73 @@ function createLanguageOptions() {
     option.value = name;
     suggestions.append(option);
   }
+  const setupLanguage = $("firstRunLanguage");
+  setupLanguage.replaceChildren();
+  for (const [code, name] of sortedOptions) {
+    const option = document.createElement("option");
+    option.value = code;
+    option.textContent = name;
+    setupLanguage.append(option);
+  }
+  setupLanguage.value = state.preferences.searchLanguage;
+  for (const [id, values] of [["firstRunUiLanguage", UI_LANGUAGE_OPTIONS], ["firstRunTheme", THEME_OPTIONS]]) {
+    const select = $(id);
+    select.replaceChildren();
+    for (const [value, name] of values) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = name;
+      select.append(option);
+    }
+  }
   const selected = LANGUAGE_NAME[state.preferences.searchLanguage] || state.preferences.searchLanguage;
   $("settingsLanguage").value = selected;
+  $("firstRunUiLanguage").value = state.preferences.uiLanguage;
+  $("firstRunTheme").value = state.preferences.theme;
+  for (const id of ["firstRunUiLanguage", "firstRunLanguage", "firstRunTheme"]) updateFirstRunChoice(id);
+}
+
+function firstRunChoiceIndex(select) {
+  for (let index = 0; index < select.children.length; index++) {
+    if (select.children[index].value === select.value) return index;
+  }
+  return 0;
+}
+
+function updateFirstRunChoice(id) {
+  const select = $(id);
+  const choice = $(`${id}Choice`);
+  const option = select.children[firstRunChoiceIndex(select)];
+  if (!option) return;
+  choice.textContent = option.textContent;
+  choice.setAttribute("aria-label", `${FIRST_RUN_CHOICE_TITLES[id]}: ${option.textContent}`);
+}
+
+function openFirstRunChoice(id) {
+  const select = $(id);
+  const choice = $(`${id}Choice`);
+  $("firstRunChoiceTitle").textContent = FIRST_RUN_CHOICE_TITLES[id];
+  const options = $("firstRunChoiceOptions");
+  options.replaceChildren();
+  const selectedIndex = firstRunChoiceIndex(select);
+  for (let index = 0; index < select.children.length; index++) {
+    const option = select.children[index];
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = option.textContent;
+    button.value = option.value;
+    button.setAttribute("aria-pressed", String(index === selectedIndex));
+    button.onclick = () => {
+      select.selectedIndex = index;
+      select.value = option.value;
+      updateFirstRunChoice(id);
+      $("firstRunChoiceDialog").close();
+      choice.focus?.();
+    };
+    options.append(button);
+  }
+  $("firstRunChoiceDialog").showModal();
+  options.children[selectedIndex]?.focus?.();
 }
 
 function makeGuideList(channel, channelIndex) {
@@ -939,7 +1012,7 @@ function openTvMenu() {
 
 function moveDialogFocus(dialog, direction) {
   const controls = [...dialog.querySelectorAll("button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)")]
-    .filter(control => !control.hidden && control.offsetParent !== null);
+    .filter(control => !control.hidden);
   if (!controls.length) return;
   const index = controls.indexOf(document.activeElement);
   const step = direction === "down" ? 1 : -1;
@@ -1492,6 +1565,30 @@ function commitSettings({ closeDialog = true, refresh = true } = {}) {
   if (refresh) refreshStatus();
   return true;
 }
+$("firstRunForm").onsubmit = event => {
+  event.preventDefault();
+  const searchLanguage = normalizeSearchLanguage($("firstRunLanguage").value);
+  const uiLanguage = $("firstRunUiLanguage").value;
+  const selectedTheme = $("firstRunTheme").value;
+  if (!searchLanguage || !UI_LANGUAGES.includes(uiLanguage) || !THEME_PRESETS.includes(selectedTheme)) return;
+  const previousPreferences = { ...state.preferences };
+  state.preferences.searchLanguage = searchLanguage;
+  state.preferences.uiLanguage = uiLanguage;
+  state.preferences.theme = selectedTheme;
+  state.preferences.languageSetupComplete = true;
+  if (!save()) {
+    state.preferences = previousPreferences;
+    render();
+    return;
+  }
+  $("firstRunDialog").close();
+  void refreshStatus();
+  if (isAndroidTvApp) openTvMenu();
+};
+for (const id of ["firstRunUiLanguage", "firstRunLanguage", "firstRunTheme"]) {
+  $(`${id}Choice`).onclick = () => openFirstRunChoice(id);
+}
+$("closeFirstRunChoice").onclick = () => $("firstRunChoiceDialog").close();
 $("settingsForm").onsubmit = event => {
   event.preventDefault();
   commitSettings();
@@ -1620,12 +1717,18 @@ window.addEventListener("pagehide", leaveCurrentChannel);
 createLanguageOptions();
 render();
 migrateLegacyState();
-refreshStatus();
-if (isAndroidTvApp
-  && state.channels[currentChannel]?.id === state.playback.channelId
-  && state.playback.videoId
-  && state.channels[currentChannel]?.videos.length) {
-  playAt(currentChannel, currentVideo);
-} else if (isAndroidTvApp) {
-  openTvMenu();
+const firstRunSetupRequired = isAndroidTvApp && !state.preferences.languageSetupComplete;
+if (firstRunSetupRequired) {
+  $("firstRunDialog").showModal();
+  $("firstRunUiLanguageChoice").focus?.();
+} else {
+  refreshStatus();
+  if (isAndroidTvApp
+    && state.channels[currentChannel]?.id === state.playback.channelId
+    && state.playback.videoId
+    && state.channels[currentChannel]?.videos.length) {
+    playAt(currentChannel, currentVideo);
+  } else if (isAndroidTvApp) {
+    openTvMenu();
+  }
 }

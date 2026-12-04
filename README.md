@@ -1,14 +1,42 @@
 # Veyro TV
 
- TV-style YouTube channel surfer with automatic batch discovery, customizable channels, and a queue-based TV guide.
+**A remote-first TV channel surfer for Android TV and Linux.**
+
+Veyro TV turns YouTube search results into numbered, customizable channel queues with a simple TV guide. Its Android TV experience follows the familiar set-top-box model: fullscreen playback, a channel list, and menus made for a remote.
 
 ![Veyro TV fullscreen player and remote-opened channel menu mockup](assets/veyro-tv-ui-mockup.svg)
 
 *Representative UI mockup, not a device screenshot.*
 
-Versions follow semantic changes: breaking changes increment the major number, new features increment the minor number, and fixes increment the patch number. Source, app branding, and release packages stay on the same version.
+[**Downloads and releases**](https://github.com/shout-thank-excess/Veyro-tv/releases) · [Source code](https://github.com/shout-thank-excess/Veyro-tv) · [Dependency notices](THIRD_PARTY_NOTICES.md)
 
 No license is granted for the Veyro TV project source. Third-party dependencies and their license notices are documented in `THIRD_PARTY_NOTICES.md` and `licenses/`.
+
+## Platforms
+
+| Platform | Package | Minimum | Notes |
+| --- | --- | --- | --- |
+| Android TV / TV boxes | Universal ARM APK | Android 7.0 (API 24), ARMv7 or ARM64 | Remote MENU opens the options; Up/Down changes channel during playback. |
+| Linux desktop | x86_64 AppImage | GTK 3 and WebKitGTK 4.1 runtime libraries | Built on CachyOS; other distributions may need to install these runtime packages. |
+
+Android 7 behavior has been checked in an Android TV emulator. Physical TV and Linux desktop UI testing have not been performed.
+
+## What it does
+
+- Starts fullscreen on Android TV and supports remote-first channel switching, guide browsing, and settings.
+- Offers first-run setup for interface language, discovery language, and theme; settings persist and remain changeable later.
+- Automatically discovers videos for built-in or custom channel collections and plays through a queue with a TV guide.
+- Keeps channel and playback state local to each device. Veyro TV does not download videos or provide licensed broadcast channels.
+
+## Screenshots
+
+These are captures of the running Veyro TV app, not photographs of a physical TV. Platform labels identify the Android TV emulator.
+
+![Veyro TV Android TV first-run language and theme setup](assets/screenshots/veyro-tv-android-first-run.png)
+
+![Veyro TV Android TV remote-opened channel menu](assets/screenshots/veyro-tv-android-channel-menu.png)
+
+![Veyro TV Android TV guide and channel queue](assets/screenshots/veyro-tv-android-guide.png)
 
 ## Run on Linux
 
@@ -27,10 +55,12 @@ No license is granted for the Veyro TV project source. Third-party dependencies 
 
 4. Open **http://localhost:8000** in a browser and keep the terminal open while using the app.
 
+Prebuilt Linux x86_64 AppImage downloads are published with the [Veyro TV releases](https://github.com/shout-thank-excess/Veyro-tv/releases). The AppImage was built on CachyOS Linux; other distributions may need GTK 3 and WebKitGTK 4.1 runtime packages.
+
 ## Channels, language, and guide
 
 - The lineup starts with 28 built-in discovery collections, including focused movie categories (classic, independent, action/adventure, science fiction/fantasy, romance/drama, mystery/thriller, and family/animation), comedy, comedy shows, and music. These are YouTube search collections, not licensed linear TV channels. Users can add persistent channels with custom discovery topics from Settings or the TV remote menu.
-- On the first launch, automatic discovery starts in **Any language** without blocking playback. The preferred discovery language can be selected from a broad ISO language list or entered by name/code. Discover now saves the current selection before searching. Language influences search wording but does not guarantee or verify the spoken language of a video.
+- On the first Android TV launch, a remote-friendly setup asks for interface language, discovery language, and theme before automatic discovery starts. Choices are saved and can be changed later in Settings. On the website, automatic discovery starts in **Any language**. The preferred discovery language can be selected from a broad ISO language list or entered by name/code. Discover now saves the current selection before searching. Language influences search wording but does not guarantee or verify the spoken language of a video.
 - Each channel card has a Guide button beside Watch. The guide opens as an overlay, shows the current and upcoming queue items with estimated local start times based on known durations, and recalculates after playback or selection changes. Select an item to play it from the beginning.
 - A channel's first Watch starts a randomly selected unplayed video at either its 1/3 or 2/3 point when duration is known, never at 0:00. Subsequent videos start at 0:00 and continue through each queued video once before discovery refills the queue. If duration is unknown, the first video starts at the beginning.
 - Switching channels stops the single shared YouTube player; other channels do not play or download in the background. Each channel saves only its current video position and off-air time, then catches up by that elapsed time when selected again, advancing through known video durations and queue items. No per-channel player or video files are created. Catch-up is approximate when a video's duration is unknown.
