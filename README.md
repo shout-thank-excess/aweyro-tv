@@ -10,7 +10,7 @@ Veyro TV turns YouTube search results into numbered, customizable channel queues
 
 [**Downloads and releases**](https://github.com/shout-thank-excess/Veyro-tv/releases) · [Source code](https://github.com/shout-thank-excess/Veyro-tv) · [Dependency notices](THIRD_PARTY_NOTICES.md)
 
-No license is granted for the Veyro TV project source. Third-party dependencies and their license notices are documented in `THIRD_PARTY_NOTICES.md` and `licenses/`.
+Veyro TV project code is licensed under [GNU GPL-3.0-or-later](LICENSE). Third-party dependencies and their license notices remain under their respective terms; see `THIRD_PARTY_NOTICES.md` and `licenses/`.
 
 ## Platforms
 

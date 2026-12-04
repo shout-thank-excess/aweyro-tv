@@ -19,4 +19,4 @@ Rust dependencies are declared and version-locked in `src-tauri/Cargo.toml` and 
 
 Android dependencies are declared in `src-tauri/gen/android/app/build.gradle.kts`. The built APK retains license metadata for included libraries where provided by those packages; review upstream notices for AndroidX, Android Gradle, Kotlin, and Material Components dependencies before redistribution.
 
-No project-level license is supplied for Veyro TV. This notice does not add a license to project code.
+Veyro TV's own project code is licensed under GPL-3.0-or-later. This does not change the separate licenses and notices for third-party components documented above.
