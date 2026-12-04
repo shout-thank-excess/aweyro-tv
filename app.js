@@ -225,6 +225,8 @@ const failedVideoIds = new Map();
 let guideChannelId = null;
 let overlayHideTimer = null;
 let videoIsPlaying = false;
+let channelTuneDigits = "";
+let channelTuneTimer = null;
 const $ = id => document.getElementById(id);
 const nativeInvoke = window.__MY_TV_NATIVE_INVOKE__ || window.__TAURI__?.core?.invoke;
 const isAndroidTvApp = /Android/i.test(navigator.userAgent) && Boolean(nativeInvoke);
@@ -435,6 +437,17 @@ function setPlaybackNotice(text, needsGesture = false) {
   $("resumeBtn").hidden = !needsGesture;
 }
 
+function updateNowPlaying() {
+  const channel = state.channels.find(item => item.id === state.playback.channelId);
+  const video = channelVideos(channel || {}).find(item => item.id === state.playback.videoId);
+  $("videoTitle").textContent = video
+    ? video.title || "YouTube video"
+    : translate("nothingPlaying");
+  $("channelLabel").textContent = video && channel
+    ? displayChannelName(channel)
+    : translate("chooseChannel");
+}
+
 function ensurePlayer(id, startSeconds = 0) {
   pendingPlayback = { id, startSeconds };
   $("emptyState").hidden = true;
@@ -599,7 +612,7 @@ function playAt(channelIndex, videoIndex = null, { randomizeInitial = false } = 
       state.playback.channelId = channel.id;
       delete state.playback.videoId;
       waitingForRefillChannelId = channel.id;
-      $("channelLabel").textContent = displayChannelName(channel);
+      updateNowPlaying();
       $("channelNumber").textContent = padTwo(channelIndex + 1);
       save();
       void startDiscovery({ automatic: true, channelIds: [channel.id], refill: true });
@@ -631,8 +644,7 @@ function playAt(channelIndex, videoIndex = null, { randomizeInitial = false } = 
   state.playHistory[channel.name] ||= {};
   state.playHistory[channel.name][state.playback.videoId] = Date.now();
   const video = channel.videos[currentVideo];
-  $("videoTitle").textContent = video.title || "YouTube video";
-  $("channelLabel").textContent = displayChannelName(channel);
+  updateNowPlaying();
   $("channelNumber").textContent = padTwo(channelIndex + 1);
   $("resumeBtn").hidden = true;
   save();
@@ -667,6 +679,8 @@ async function nextVideo() {
       playAt(currentChannel, refilledIndex);
       return;
     }
+    delete state.playback.videoId;
+    updateNowPlaying();
     $("emptyState").hidden = false;
     setPlaybackNotice("This channel's queue is finished for now. Discovery will retry when available.");
     return;
@@ -994,6 +1008,7 @@ function renderTvChannels() {
 }
 
 function openTvMenu() {
+  clearChannelTune();
   revealTvOverlay();
   const menu = $("tvMenuDialog");
   if (menu.open) {
@@ -1021,6 +1036,7 @@ function moveDialogFocus(dialog, direction) {
 
 function handleTvDpad(direction) {
   if (!isAndroidTvApp) return;
+  clearChannelTune();
   revealTvOverlay();
   const dialogs = [...document.querySelectorAll("dialog[open]")];
   const openDialog = dialogs[dialogs.length - 1];
@@ -1039,18 +1055,64 @@ function handleTvRemoteKey(event) {
     || event.code === "ContextMenu"
     || event.keyCode === 82
     || event.keyCode === 93) {
+    clearChannelTune();
     event.preventDefault?.();
     openTvMenu();
     return;
   }
   if (event.key === "Escape" && $("tvMenuDialog").open) {
+    clearChannelTune();
     event.preventDefault();
     $("tvMenuDialog").close();
     return;
   }
+  const digit = remoteDigit(event);
+  if (digit !== null) {
+    if (!document.querySelector("dialog[open]")
+      && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) {
+      event.preventDefault?.();
+      enterChannelDigit(digit);
+    }
+    return;
+  }
   if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+  clearChannelTune();
   event.preventDefault();
   handleTvDpad(event.key === "ArrowUp" ? "up" : "down");
+}
+
+function remoteDigit(event) {
+  if (/^[0-9]$/.test(event.key || "")) return event.key;
+  const code = event.code || "";
+  if (/^Numpad[0-9]$/.test(code)) return code.slice(-1);
+  const keyCode = Number(event.keyCode);
+  if (keyCode >= 48 && keyCode <= 57) return String(keyCode - 48);
+  if (keyCode >= 96 && keyCode <= 105) return String(keyCode - 96);
+  return null;
+}
+
+function enterChannelDigit(digit) {
+  channelTuneDigits = `${channelTuneDigits}${digit}`;
+  $("channelTuneNumber").textContent = channelTuneDigits;
+  $("channelTuneIndicator").hidden = false;
+  clearTimeout(channelTuneTimer);
+  channelTuneTimer = setTimeout(() => {
+    const channelNumber = Number(channelTuneDigits);
+    clearChannelTune();
+    const channelIndex = channelNumber - 1;
+    const channel = state.channels[channelIndex];
+    if (Number.isInteger(channelIndex) && channel) {
+      void playAt(channelIndex, channel.queueIndex, { randomizeInitial: true });
+    }
+  }, 4500);
+}
+
+function clearChannelTune() {
+  clearTimeout(channelTuneTimer);
+  channelTuneTimer = null;
+  channelTuneDigits = "";
+  $("channelTuneIndicator").hidden = true;
+  $("channelTuneNumber").textContent = "";
 }
 
 function renderChannels() {
@@ -1098,7 +1160,7 @@ function renderChannels() {
 function render() {
   renderChannels();
   const channel = state.channels[currentChannel];
-  $("channelLabel").textContent = channel?.name || translate("chooseChannel");
+  updateNowPlaying();
   $("channelNumber").textContent = channel ? padTwo(currentChannel + 1) : "--";
   document.documentElement.setAttribute("data-theme", state.preferences.theme);
   const selectedLanguage = LANGUAGE_NAME[state.preferences.searchLanguage] || state.preferences.searchLanguage;

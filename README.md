@@ -73,7 +73,7 @@ Prebuilt Linux x86_64 AppImage downloads are published with the [Veyro TV releas
 
 The Android release supports Android 7.0 (API 24) and newer, and is packaged for both 32-bit ARMv7 and 64-bit ARM devices, including common TV boxes. Android 6 (API 23) is not supported by this Tauri 2 build.
 
-On Android, the app opens in an immersive, full-screen player layout. Playback titles and controls hide after 5.5 seconds of active playback and return when a remote key or pointer input is received. Use the remote's **MENU** key (or the on-screen menu button) to open the channel list, guide, and settings. While watching, **Up/Down** switches to the next/previous channel; while the channel menu is open, those arrows move the selection.
+On Android, the app opens in an immersive, full-screen player layout. Playback titles and controls hide after 5.5 seconds of active playback and return when a remote key or pointer input is received. Use the remote's **MENU** key (or the on-screen menu button) to open the channel list, guide, and settings. While watching, **Up/Down** switches to the next/previous channel; while the channel menu is open, those arrows move the selection. Enter a channel number with the remote's number keys to see a side indicator; after 4.5 seconds without another digit, Veyro TV switches to that channel if it exists. An unknown channel number clears the indicator without changing channels.
 
 The Android frontend is bundled for Chromium 53, the WebView version commonly shipped with Android 7, with compatibility shims for older JavaScript and DOM APIs. Android also uses an ES5-compatible Tauri IPC bridge because WebView 53 cannot parse Tauri's newer injected IPC script.
 
