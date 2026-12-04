@@ -5,6 +5,7 @@ const test = require("node:test");
 const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
+const htmlSource = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const defaultNames = [
   "Movies", "Classic Movies", "Independent Films", "Action & Adventure Movies",
   "Science Fiction & Fantasy Movies", "Romance & Drama Movies", "Mystery & Thriller Movies",
@@ -833,6 +834,26 @@ test("repeated digit keydown does not corrupt a pending channel entry", () => {
   assert.equal(app.elements.get("channelNumber").textContent, "02");
   timer.callback();
   assert.equal(app.state().playback.channelId, app.state().channels[1].id);
+});
+
+test("active channel and video metadata survive localized rerenders", () => {
+  assert.doesNotMatch(htmlSource, /id="videoTitle"[^>]*data-i18n=/);
+  assert.doesNotMatch(htmlSource, /id="channelLabel"[^>]*data-i18n=/);
+  const app = createApp({
+    channels: [{
+      name: "First",
+      videos: [{ id: "abcdefghijk", title: "Current video title", duration: 60 }]
+    }],
+    playHistory: {},
+    preferences: { uiLanguage: "es" }
+  });
+
+  assert.equal(app.elements.get("videoTitle").textContent, "Nada en reproducción");
+  assert.equal(app.elements.get("channelLabel").textContent, "First");
+  app.context.playAt(0, 0);
+  app.context.render();
+  assert.equal(app.elements.get("videoTitle").textContent, "Current video title");
+  assert.equal(app.elements.get("channelLabel").textContent, "First");
 });
 
 test("channel entry ignores text-field digits and restores the current number for invalid input", () => {

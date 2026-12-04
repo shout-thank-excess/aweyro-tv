@@ -1,4 +1,4 @@
-/* Aweyro TV 2.4 — local-first TV surfer with bounded batch discovery. */
+/* Aweyro TV 2.5.1 — local-first TV surfer with bounded batch discovery. */
 const STORE = "my-tv-2.0-state";
 const DISCOVERY_BATCH_SIZE = 10;
 const DAILY_NEW_VIDEO_LIMIT = 50;
@@ -294,6 +294,15 @@ function languageSearchName(value) {
 
 function displayChannelName(channel) {
   return channel.name === "Movies" ? translate("movies") : channel.name;
+}
+
+function renderPlaybackMetadata() {
+  const channel = state.channels[currentChannel];
+  const video = channelVideos(channel).find(item => item.id === state.playback.videoId);
+  $("channelLabel").textContent = channel ? displayChannelName(channel) : translate("chooseChannel");
+  $("videoTitle").textContent = video?.title || (state.playback.videoId
+    ? "YouTube video"
+    : translate("nothingPlaying"));
 }
 
 function loadState() {
@@ -604,7 +613,7 @@ function playAt(channelIndex, videoIndex = null, { randomizeInitial = false } = 
       state.playback.channelId = channel.id;
       delete state.playback.videoId;
       waitingForRefillChannelId = channel.id;
-      $("channelLabel").textContent = displayChannelName(channel);
+      renderPlaybackMetadata();
       renderChannelNumber();
       save();
       void startDiscovery({ automatic: true, channelIds: [channel.id], refill: true });
@@ -636,8 +645,7 @@ function playAt(channelIndex, videoIndex = null, { randomizeInitial = false } = 
   state.playHistory[channel.name] ||= {};
   state.playHistory[channel.name][state.playback.videoId] = Date.now();
   const video = channel.videos[currentVideo];
-  $("videoTitle").textContent = video.title || "YouTube video";
-  $("channelLabel").textContent = displayChannelName(channel);
+  renderPlaybackMetadata();
   renderChannelNumber();
   $("resumeBtn").hidden = true;
   save();
@@ -1175,8 +1183,6 @@ function renderChannels() {
 
 function render() {
   renderChannels();
-  const channel = state.channels[currentChannel];
-  $("channelLabel").textContent = channel?.name || translate("chooseChannel");
   renderChannelNumber();
   document.documentElement.setAttribute("data-theme", state.preferences.theme);
   const selectedLanguage = LANGUAGE_NAME[state.preferences.searchLanguage] || state.preferences.searchLanguage;
@@ -1184,6 +1190,7 @@ function render() {
   $("settingsUiLanguage").value = state.preferences.uiLanguage;
   $("settingsTheme").value = state.preferences.theme;
   applyUiLanguage();
+  renderPlaybackMetadata();
   if (guideChannelId && $("guideDialog").open) {
     const index = state.channels.findIndex(channel => channel.id === guideChannelId);
     const channel = state.channels[index];
