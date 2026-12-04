@@ -45,11 +45,11 @@ dialog{max-height:min(90dvh,780px);overflow:auto}
 .first-run-dialog button{min-height:56px;font-size:1.05rem}
 .first-run-dialog button{min-width:190px}
 .first-run-dialog .first-run-choice{width:100%;text-align:left}
-.first-run-dialog :focus{outline:3px solid var(--accent);outline-offset:3px}
+.first-run-dialog :focus{outline:none;box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent),0 2px 14px #0006}
 .first-run-dialog[open] .dialog-card{animation:tv-menu-enter .16s ease-out}
 .first-run-choice-dialog{width:min(560px,calc(100% - 32px));max-height:88vh;padding:28px}
 .first-run-choice-dialog .dialog-card{gap:16px}
-.first-run-choice-dialog :focus{outline:3px solid var(--accent);outline-offset:3px}
+.first-run-choice-dialog :focus{outline:none;box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent),0 2px 14px #0006}
 .first-run-choice-options{display:flex;flex-direction:column;gap:8px;max-height:65vh;overflow:auto}
 .first-run-choice-options button{min-height:52px;text-align:left}
 .first-run-choice-options button[aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
@@ -71,13 +71,13 @@ dialog{max-height:min(90dvh,780px);overflow:auto}
 .tv-menu-dialog h3{margin-bottom:8px}
 .tv-channel-list{display:flex;flex:1;flex-direction:column;align-items:stretch;min-height:0;overflow:auto;padding:2px}
 .tv-channel-option{display:flex;flex:none;align-items:center;justify-content:space-between;width:100%;margin-bottom:8px;padding:10px 14px;border:1px solid transparent;border-radius:12px;background:#202c3d;text-align:left}
-.tv-channel-option.active{border-color:#89a9ff;background:#29384e;box-shadow:0 0 0 1px #89a9ff inset}
+.tv-channel-option.active{border-color:var(--accent);background:var(--panel2);box-shadow:0 0 0 1px var(--accent) inset}
 .tv-channel-copy{display:flex;flex:1;flex-direction:column;min-width:0}
 .tv-channel-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.98rem}
 .tv-channel-copy small{display:block;margin-top:2px;color:#a7b3c3;font-size:.75rem;letter-spacing:0}
 .tv-channel-status{color:#91afff;font-size:.68rem;font-weight:700;letter-spacing:.08em}
 .tv-menu-help{margin:auto 4px 0;color:#a7b3c3;font-size:.85rem}
-.tv-menu-dialog button:focus{outline:3px solid #89a9ff;outline-offset:2px}
+.tv-mode button:focus,.tv-mode input:focus,.tv-mode select:focus,.tv-mode textarea:focus{outline:none;box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--accent),0 2px 14px #0006}
 
 html.tv-mode,html.tv-mode body{width:100%;height:100%;overflow:hidden}
 .tv-mode .topbar,.tv-mode .library,.tv-mode footer{display:none!important}

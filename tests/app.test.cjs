@@ -6,6 +6,7 @@ const vm = require("node:vm");
 
 const source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
 const htmlSource = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const styleSource = fs.readFileSync(path.join(__dirname, "..", "styles.css"), "utf8");
 const defaultNames = [
   "Movies", "Classic Movies", "Independent Films", "Action & Adventure Movies",
   "Science Fiction & Fantasy Movies", "Romance & Drama Movies", "Mystery & Thriller Movies",
@@ -913,6 +914,13 @@ test("TV playback controls hide after 5.5 seconds and remote input reveals them"
   app.context.handleTvRemoteKey({ key: "Enter", preventDefault() {} });
   assert.equal(app.document.documentElement.classList.contains("tv-controls-hidden"), false);
   assert.equal(app.timers.at(-1).delay, 5500);
+});
+
+test("TV channel, menu, and settings focus use the app accent with a visible rounded ring", () => {
+  assert.match(styleSource, /\.tv-mode button:focus,[^{]+\{outline:none;box-shadow:[^}]*var\(--accent\)/);
+  assert.match(styleSource, /\.first-run-dialog :focus\{outline:none;box-shadow:[^}]*var\(--accent\)/);
+  assert.match(styleSource, /\.tv-channel-option\.active\{border-color:var\(--accent\)/);
+  assert.doesNotMatch(styleSource, /\.tv-menu-dialog button:focus\{outline:3px solid #89a9ff/);
 });
 
 test("native discovery keeps successful channels and schedules bounded retry for failed channels", async () => {
