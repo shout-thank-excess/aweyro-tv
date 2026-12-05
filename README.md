@@ -1,8 +1,8 @@
 # Aweyro TV
 
-**📺 A remote-first TV channel surfer for Android TV and Linux. 🐧**
+**📺 A remote-first TV channel surfer for Android TV and Linux.**
 
-Aweyro TV turns YouTube search results into numbered, customizable channel queues with a simple TV guide. Its Android TV experience follows the familiar set-top-box model: fullscreen playback, a channel list, and menus made for a remote.
+Aweyro TV turns 🎬 YouTube search results into numbered, customizable channel queues with a simple TV guide. Its Android TV experience follows the familiar set-top-box model: fullscreen playback, a channel list, and menus made for a 🕹️ remote.
 
 ![Aweyro TV fullscreen player and remote-opened channel menu mockup](assets/veyro-tv-ui-mockup.svg)
 
