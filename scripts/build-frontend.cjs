@@ -12,7 +12,13 @@ async function buildFrontend() {
   const source = await fs.readFile(path.join(root, "app.js"), "utf8");
   const result = await build({
     stdin: {
-      contents: `import { invoke } from "@tauri-apps/api/core";\nwindow.__MY_TV_NATIVE_INVOKE__ = invoke;\n${source}`,
+      contents: `import { invoke } from "@tauri-apps/api/core";
+import { getVersion } from "@tauri-apps/api/app";
+import { openUrl } from "@tauri-apps/plugin-opener";
+window.__MY_TV_NATIVE_INVOKE__ = invoke;
+window.__MY_TV_GET_VERSION__ = getVersion;
+window.__MY_TV_OPEN_URL__ = openUrl;
+${source}`,
       resolveDir: root,
       sourcefile: "app.js",
       loader: "js"

@@ -7,6 +7,9 @@ const vm = require("node:vm");
 const source = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
 const htmlSource = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const styleSource = fs.readFileSync(path.join(__dirname, "..", "styles.css"), "utf8");
+const buildSource = fs.readFileSync(path.join(__dirname, "..", "scripts/build-frontend.cjs"), "utf8");
+const privacySource = fs.readFileSync(path.join(__dirname, "..", "PRIVACY.md"), "utf8");
+const appConfig = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "src-tauri/tauri.conf.json"), "utf8"));
 const defaultNames = [
   "Movies", "Classic Movies", "Independent Films", "Action & Adventure Movies",
   "Science Fiction & Fantasy Movies", "Romance & Drama Movies", "Mystery & Thriller Movies",
@@ -33,6 +36,7 @@ function createApp(savedState, options = {}) {
     setAttribute(name, value) { this.attributes[name] = value; },
     removeAttribute(name) { delete this.attributes[name]; },
     getAttribute(name) { return this.attributes[name] || null; },
+    querySelectorAll() { return this.controls || []; },
     setCustomValidity() {},
     reportValidity() {},
     focus() { this.focused = true; },
@@ -119,6 +123,8 @@ function createApp(savedState, options = {}) {
       core: { invoke: options.invoke || (async () => ({ results: {}, errors: {} })) }
     },
     YT: { Player: MockPlayer, PlayerState: { ENDED: 0, PLAYING: 1 } },
+    __MY_TV_GET_VERSION__: options.getVersion,
+    __MY_TV_OPEN_URL__: options.openUrl,
     listeners: {},
     addEventListener(name, callback) {
       (this.listeners[name] ||= []).push(callback);
@@ -798,20 +804,25 @@ test("regular playback buffers multi-digit channel entry and ignores stale timeo
   enter("1");
   const staleTimer = app.timers.at(-1);
   assert.equal(app.elements.get("channelNumber").textContent, "01");
+  assert.equal(app.elements.get("channelEntryOverlay").textContent, "01");
+  assert.equal(app.elements.get("channelEntryOverlay").hidden, false);
   assert.equal(app.elements.get("channelNumber").getAttribute("data-channel-entry"), "true");
   enter("2");
   const currentTimer = app.timers.at(-1);
   assert.equal(staleTimer.cancelled, true);
-  assert.equal(currentTimer.delay, 2000);
+  assert.equal(currentTimer.delay, 4500);
   assert.equal(app.elements.get("channelNumber").textContent, "12");
+  assert.equal(app.elements.get("channelEntryOverlay").textContent, "12");
   assert.equal(app.state().playback.channelId, app.state().channels[0].id);
 
   staleTimer.callback();
   assert.equal(app.state().playback.channelId, app.state().channels[0].id);
   assert.equal(app.elements.get("channelNumber").textContent, "12");
+  assert.equal(app.elements.get("channelEntryOverlay").textContent, "12");
   currentTimer.callback();
   assert.equal(app.state().playback.channelId, app.state().channels[11].id);
   assert.equal(app.elements.get("channelNumber").textContent, "12");
+  assert.equal(app.elements.get("channelEntryOverlay").hidden, true);
   assert.equal(app.elements.get("channelNumber").getAttribute("data-channel-entry"), null);
 });
 
@@ -830,6 +841,7 @@ test("repeated digit keydown does not corrupt a pending channel entry", () => {
 
   enter("2");
   const timer = app.timers.at(-1);
+  assert.equal(timer.delay, 4500);
   enter("2", true);
   assert.equal(app.timers.at(-1), timer);
   assert.equal(app.elements.get("channelNumber").textContent, "02");
@@ -892,7 +904,9 @@ test("native fullscreen digit events work independently of WebView focus", () =>
   const [handleDigit] = app.context.window.listeners["tv-digit"];
   handleDigit({ type: "tv-digit", detail: { digit: "2" }, preventDefault() {} });
   assert.equal(app.elements.get("channelNumber").textContent, "02");
-  app.timers.find(timer => timer.delay === 2000).callback();
+  assert.equal(app.elements.get("channelEntryOverlay").textContent, "02");
+  assert.equal(app.state().playback.channelId, app.state().channels[0].id);
+  app.timers.find(timer => timer.delay === 4500).callback();
   assert.equal(app.state().playback.channelId, app.state().channels[1].id);
 });
 
@@ -916,11 +930,46 @@ test("TV playback controls hide after 5.5 seconds and remote input reveals them"
   assert.equal(app.timers.at(-1).delay, 5500);
 });
 
-test("TV channel, menu, and settings focus use the app accent with a visible rounded ring", () => {
-  assert.match(styleSource, /\.tv-mode button:focus,[^{]+\{outline:none;box-shadow:[^}]*var\(--accent\)/);
-  assert.match(styleSource, /\.first-run-dialog :focus\{outline:none;box-shadow:[^}]*var\(--accent\)/);
-  assert.match(styleSource, /\.tv-channel-option\.active\{border-color:var\(--accent\)/);
-  assert.doesNotMatch(styleSource, /\.tv-menu-dialog button:focus\{outline:3px solid #89a9ff/);
+test("TV menu, channel, and settings selection remain conspicuous with keyboard focus", () => {
+  assert.match(styleSource, /button:focus,a\[href\]:focus,input:focus,select:focus,textarea:focus\{[^}]*outline:3px solid #fff;outline-offset:3px;[^}]*var\(--accent\)/);
+  assert.match(styleSource, /\.first-run-dialog :focus,.first-run-choice-dialog :focus\{outline:3px solid #fff/);
+  assert.match(styleSource, /\.tv-channel-option\.active\{border:2px solid #fff;background:var\(--accent\);color:var\(--accent-text\)/);
+  assert.match(styleSource, /\.channel\.active\{border:2px solid #fff;background:var\(--accent\);color:var\(--accent-text\)/);
+  assert.match(styleSource, /\.channel-entry-overlay\{[^}]*font-size:clamp\(4rem/);
+});
+
+test("Settings About reads app version metadata and opens repository and policy externally", async () => {
+  const openedUrls = [];
+  const app = createApp({
+    channels: [],
+    playHistory: {},
+    preferences: { searchLanguage: "en", uiLanguage: "en", theme: "ocean" }
+  }, {
+    native: false,
+    getVersion: async () => appConfig.version,
+    openUrl: async url => openedUrls.push(url)
+  });
+
+  await app.context.updateAppVersion();
+  assert.equal(app.elements.get("appVersion").textContent, appConfig.version);
+  assert.match(htmlSource, /<h3 data-i18n="about">About<\/h3>/);
+  assert.match(htmlSource, /id="repositoryLink" href="https:\/\/github\.com\/shout-thank-excess\/aweyro-tv"/);
+  assert.match(htmlSource, /id="privacyPolicyLink" href="https:\/\/github\.com\/shout-thank-excess\/aweyro-tv\/blob\/main\/PRIVACY\.md"/);
+  assert.match(buildSource, /import \{ getVersion \} from "@tauri-apps\/api\/app"/);
+  assert.match(buildSource, /window\.__MY_TV_GET_VERSION__ = getVersion/);
+  assert.match(privacySource, /## What Aweyro TV does/);
+  assert.match(privacySource, /## YouTube and other services/);
+
+  const repositoryLink = app.elements.get("repositoryLink");
+  let prevented = false;
+  await repositoryLink.onclick({ preventDefault() { prevented = true; } });
+  await app.elements.get("privacyPolicyLink").onclick({ preventDefault() {} });
+  assert.equal(prevented, true);
+  assert.deepEqual(openedUrls, [
+    "https://github.com/shout-thank-excess/aweyro-tv",
+    "https://github.com/shout-thank-excess/aweyro-tv/blob/main/PRIVACY.md"
+  ]);
+  assert.match(app.context.moveDialogFocus.toString(), /a\[href\]/);
 });
 
 test("native discovery keeps successful channels and schedules bounded retry for failed channels", async () => {

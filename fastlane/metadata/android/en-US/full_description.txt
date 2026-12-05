@@ -1,0 +1,8 @@
+Aweyro TV provides a TV-guide-style interface for discovering and playing YouTube videos.
+
+* Browse numbered, customizable channel queues.
+* Use a TV remote to switch channels and open guides and settings.
+* Store channel and playback state locally on the device.
+* Discover videos without an account or cloud sync.
+
+Playback uses YouTube's embedded player. The app does not download videos.

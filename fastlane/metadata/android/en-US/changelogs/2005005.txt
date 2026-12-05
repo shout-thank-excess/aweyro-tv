@@ -1,0 +1,7 @@
+Aweyro TV 2.5.2:
+
+* Fixed remote channel-number entry, including multi-digit input and fullscreen playback, with a clear on-screen number before tuning.
+* Restored a conspicuous selected-channel state and visible keyboard focus.
+* Kept the playing channel name and current video title visible in the now-playing UI.
+* Added Settings > About with the current app version, official repository, and privacy policy.
+* Updated Android build metadata and pinned the Gradle wrapper distribution checksum.

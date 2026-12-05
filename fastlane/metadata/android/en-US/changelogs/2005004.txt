@@ -1,0 +1,6 @@
+Aweyro TV 2.5.1:
+
+* Updated the displayed project branding.
+* Improved remote channel-number entry and visible entry feedback.
+* Kept the active channel name and video title synchronized with playback.
+* Refined Android TV focus and selection styling while retaining a visible focus indicator.

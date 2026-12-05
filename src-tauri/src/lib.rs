@@ -414,6 +414,7 @@ pub fn run() {
     let builder = tauri::Builder::default();
 
     builder
+        .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![discover_videos])
         .setup(|app| {
             if cfg!(debug_assertions) {

@@ -8,7 +8,7 @@ Aweyro TV turns YouTube search results into numbered, customizable channel queue
 
 *Representative UI mockup, not a device screenshot.*
 
-[**Downloads and releases**](https://github.com/shout-thank-excess/Veyro-tv/releases) · [Source code](https://github.com/shout-thank-excess/Veyro-tv) · [Dependency notices](THIRD_PARTY_NOTICES.md)
+[**Downloads and releases**](https://github.com/shout-thank-excess/aweyro-tv/releases) · [Source code](https://github.com/shout-thank-excess/aweyro-tv) · [Dependency notices](THIRD_PARTY_NOTICES.md)
 
 Aweyro TV project code is licensed under [GNU GPL-3.0-or-later](LICENSE). Third-party dependencies and their license notices remain under their respective terms; see `THIRD_PARTY_NOTICES.md` and `licenses/`.
 
@@ -16,7 +16,7 @@ Aweyro TV project code is licensed under [GNU GPL-3.0-or-later](LICENSE). Third-
 
 | Platform | Package | Minimum | Notes |
 | --- | --- | --- | --- |
-| Android TV / TV boxes | Universal ARM APK | Android 7.0 (API 24), ARMv7 or ARM64 | Remote MENU opens the options; Up/Down changes channel during playback. |
+| Android TV / TV boxes | Universal APK | Android 7.0 (API 24), ARMv7, ARM64, or x86_64 | Remote MENU opens the options; Up/Down changes channel during playback. |
 | Linux desktop | x86_64 AppImage | GTK 3 and WebKitGTK 4.1 runtime libraries | Built on CachyOS; other distributions may need to install these runtime packages. |
 
 Android 7 behavior has been checked in an Android TV emulator. Physical TV and Linux desktop UI testing have not been performed.
@@ -55,7 +55,7 @@ These are captures of the running Aweyro TV app, not photographs of a physical T
 
 4. Open **http://localhost:8000** in a browser and keep the terminal open while using the app.
 
-Prebuilt Linux x86_64 AppImage downloads are published with the [Aweyro TV releases](https://github.com/shout-thank-excess/Veyro-tv/releases). The AppImage was built on CachyOS Linux; other distributions may need GTK 3 and WebKitGTK 4.1 runtime packages.
+Prebuilt Linux x86_64 AppImage downloads are published with the [Aweyro TV releases](https://github.com/shout-thank-excess/aweyro-tv/releases). The AppImage was built on CachyOS Linux; other distributions may need GTK 3 and WebKitGTK 4.1 runtime packages.
 
 ## Channels, language, and guide
 
@@ -71,7 +71,7 @@ Prebuilt Linux x86_64 AppImage downloads are published with the [Aweyro TV relea
 
 ## Android compatibility
 
-The Android release supports Android 7.0 (API 24) and newer, and is packaged for both 32-bit ARMv7 and 64-bit ARM devices, including common TV boxes. Android 6 (API 23) is not supported by this Tauri 2 build.
+The Android release supports Android 7.0 (API 24) and newer, and is packaged for 32-bit ARMv7, 64-bit ARM, and x86_64 devices, including common TV boxes. Android 6 (API 23) is not supported by this Tauri 2 build.
 
 On Android, the app opens in an immersive, full-screen player layout. Playback titles and controls hide after 5.5 seconds of active playback and return when a remote key or pointer input is received. Use the remote's **MENU** key (or the on-screen menu button) to open the channel list, guide, and settings. While watching, **Up/Down** switches to the next/previous channel; while the channel menu is open, those arrows move the selection.
 
@@ -81,11 +81,11 @@ The Android build pins Jackson to 2.14.3 because 2.15.3 references `java.lang.Bo
 
 ### Build an Android APK
 
-Install Node.js, JDK 17 or newer, Rust with the `aarch64-linux-android` and `armv7-linux-androideabi` targets, and Android SDK platform 36 with its NDK. From the project root, run:
+Install Node.js, JDK 17 or newer, Rust with the `aarch64-linux-android`, `armv7-linux-androideabi`, and `x86_64-linux-android` targets, and Android SDK platform 36 with its NDK. From the project root, run:
 
 ```bash
 npm ci
-npm run tauri -- android build --target aarch64 armv7 --apk --ci
+npm run tauri -- android build --target aarch64 armv7 x86_64 --apk --ci
 ```
 
 The universal APK is written under `src-tauri/gen/android/app/build/outputs/apk/universal/release/`. Tauri's build command produces an unsigned APK unless Android release signing is configured; sign it with your own keystore before distribution.

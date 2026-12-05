@@ -1,10 +1,10 @@
-/* Aweyro TV 2.5.1 — local-first TV surfer with bounded batch discovery. */
+/* Aweyro TV 2.5.2 — local-first TV surfer with bounded batch discovery. */
 const STORE = "my-tv-2.0-state";
 const DISCOVERY_BATCH_SIZE = 10;
 const DAILY_NEW_VIDEO_LIMIT = 50;
 const DAILY_SEARCH_ATTEMPT_LIMIT = 5;
 const TV_OVERLAY_IDLE_MS = 5500;
-const CHANNEL_ENTRY_DELAY_MS = 2000;
+const CHANNEL_ENTRY_DELAY_MS = 4500;
 const DEFAULT_CHANNELS = [
   { name: "Movies", topic: "full movies official films", searchTopics: ["full-length feature films", "complete full movie official film", "independent feature-length movie"] },
   { name: "Classic Movies", topic: "classic full-length films public domain", searchTopics: ["classic feature film full movie official", "public domain classic movie full length", "restored classic cinema full film"] },
@@ -129,6 +129,8 @@ const UI_TEXT = {
     next: "Next channel", channel: "CHANNEL", channelHelp: "UP / DOWN · SWITCH CHANNELS",
     lineup: "YOUR LINEUP", noChannels: "No channels yet. Create one to get started.",
     footer: "Aweyro TV · Data stays on this device.", appSettings: "Settings",
+    about: "About", appVersion: "Version", githubRepository: "GitHub repository",
+    privacyPolicy: "Privacy policy", versionUnavailable: "Unavailable",
     automaticDiscovery: "Automatic discovery", checkingQueues: "Checking channel queues…",
     discoveryHelp: "Fills channels with videos using YouTube search. Availability varies.",
     discoverNow: "Discover now", interfaceLanguage: "Interface language",
@@ -150,6 +152,8 @@ const UI_TEXT = {
     next: "Canal siguiente", channel: "CANAL", channelHelp: "ARRIBA / ABAJO · CAMBIAR CANAL",
     lineup: "TUS CANALES", noChannels: "Aún no hay canales. Crea uno para empezar.",
     footer: "Aweyro TV · Los datos permanecen en este dispositivo.", appSettings: "Ajustes",
+    about: "Acerca de", appVersion: "Versión", githubRepository: "Repositorio de GitHub",
+    privacyPolicy: "Política de privacidad", versionUnavailable: "No disponible",
     automaticDiscovery: "Búsqueda automática", checkingQueues: "Comprobando canales…",
     discoveryHelp: "Busca videos para los canales en YouTube. La disponibilidad puede variar.",
     discoverNow: "Buscar ahora", interfaceLanguage: "Idioma de la interfaz",
@@ -171,6 +175,8 @@ const UI_TEXT = {
     next: "अगला चैनल", channel: "चैनल", channelHelp: "ऊपर / नीचे · चैनल बदलें",
     lineup: "आपके चैनल", noChannels: "अभी कोई चैनल नहीं है। शुरू करने के लिए चैनल बनाएं।",
     footer: "Aweyro TV · डेटा इसी डिवाइस पर रहता है।", appSettings: "सेटिंग्स",
+    about: "ऐप के बारे में", appVersion: "संस्करण", githubRepository: "GitHub रिपॉज़िटरी",
+    privacyPolicy: "गोपनीयता नीति", versionUnavailable: "उपलब्ध नहीं",
     automaticDiscovery: "स्वचालित खोज", checkingQueues: "चैनल सूची जाँची जा रही है…",
     discoveryHelp: "YouTube खोज से चैनलों के लिए वीडियो ढूँढें। उपलब्धता अलग हो सकती है।",
     discoverNow: "अभी खोजें", interfaceLanguage: "ऐप की भाषा",
@@ -192,6 +198,8 @@ const UI_TEXT = {
     next: "القناة التالية", channel: "القناة", channelHelp: "أعلى / أسفل · تغيير القناة",
     lineup: "قنواتك", noChannels: "لا توجد قنوات بعد. أنشئ قناة للبدء.",
     footer: "Aweyro TV · تبقى البيانات على هذا الجهاز.", appSettings: "الإعدادات",
+    about: "حول التطبيق", appVersion: "الإصدار", githubRepository: "مستودع GitHub",
+    privacyPolicy: "سياسة الخصوصية", versionUnavailable: "غير متاح",
     automaticDiscovery: "اكتشاف تلقائي", checkingQueues: "جارٍ التحقق من القنوات…",
     discoveryHelp: "ابحث عن مقاطع للقنوات عبر YouTube. قد يختلف التوفر.",
     discoverNow: "اكتشف الآن", interfaceLanguage: "لغة الواجهة",
@@ -396,6 +404,30 @@ function message(text) {
 
 function translate(key) {
   return UI_TEXT[state.preferences.uiLanguage]?.[key] || UI_TEXT.en[key] || key;
+}
+
+async function updateAppVersion() {
+  const getVersion = window.__MY_TV_GET_VERSION__;
+  if (typeof getVersion !== "function") return;
+  try {
+    const version = await getVersion();
+    if (typeof version !== "string" || !version.trim()) {
+      throw new Error("App version metadata was empty.");
+    }
+    $("appVersion").textContent = version;
+  } catch (error) {
+    $("appVersion").textContent = translate("versionUnavailable");
+    console.error("Could not read app version metadata:", error);
+  }
+}
+
+function openExternalUrl(url, event) {
+  const openUrl = window.__MY_TV_OPEN_URL__;
+  if (typeof openUrl !== "function") return;
+  event.preventDefault();
+  return Promise.resolve(openUrl(url)).catch(error => {
+    message(`Could not open link: ${error.message || error}`);
+  });
 }
 
 function applyUiLanguage() {
@@ -1025,7 +1057,7 @@ function openTvMenu() {
 }
 
 function moveDialogFocus(dialog, direction) {
-  const controls = [...dialog.querySelectorAll("button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)")]
+  const controls = [...dialog.querySelectorAll("button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled)")]
     .filter(control => !control.hidden);
   if (!controls.length) return;
   const index = controls.indexOf(document.activeElement);
@@ -1047,6 +1079,9 @@ function handleTvDpad(direction) {
 
 function renderChannelNumber() {
   const element = $("channelNumber");
+  const overlay = $("channelEntryOverlay");
+  overlay.hidden = !channelEntryBuffer;
+  overlay.textContent = channelEntryBuffer ? padTwo(channelEntryBuffer) : "";
   if (channelEntryBuffer) {
     element.textContent = padTwo(channelEntryBuffer);
     element.setAttribute("data-channel-entry", "true");
@@ -1612,6 +1647,12 @@ $("settingsBtn").onclick = () => {
   $("settingsTheme").value = state.preferences.theme;
   $("settingsDialog").showModal();
 };
+$("repositoryLink").onclick = event => {
+  return openExternalUrl("https://github.com/shout-thank-excess/aweyro-tv", event);
+};
+$("privacyPolicyLink").onclick = event => {
+  return openExternalUrl("https://github.com/shout-thank-excess/aweyro-tv/blob/main/PRIVACY.md", event);
+};
 $("closeSettings").onclick = () => $("settingsDialog").close();
 $("closeGuide").onclick = () => $("guideDialog").close();
 function readLanguagePreference(input) {
@@ -1805,6 +1846,7 @@ window.addEventListener("pagehide", leaveCurrentChannel);
 
 createLanguageOptions();
 render();
+void updateAppVersion();
 migrateLegacyState();
 const firstRunSetupRequired = isAndroidTvApp && !state.preferences.languageSetupComplete;
 if (firstRunSetupRequired) {
