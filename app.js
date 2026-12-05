@@ -1,4 +1,4 @@
-/* Aweyro TV 2.5.2 — local-first TV surfer with bounded batch discovery. */
+/* Aweyro TV 2.5.3 — local-first TV surfer with bounded batch discovery. */
 const STORE = "my-tv-2.0-state";
 const DISCOVERY_BATCH_SIZE = 10;
 const DAILY_NEW_VIDEO_LIMIT = 50;

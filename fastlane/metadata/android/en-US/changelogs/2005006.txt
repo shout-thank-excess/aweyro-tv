@@ -1,0 +1,7 @@
+Aweyro TV 2.5.3:
+
+* Require release signing configuration to prevent publishing an unsigned APK.
+* Fixed remote channel-number entry, including multi-digit input and fullscreen playback.
+* Restored conspicuous channel selection and keyboard-focus indicators.
+* Kept the active channel name and video title synchronized in the now-playing UI.
+* Added Settings > About with the current app version, repository link, and privacy policy.

@@ -14,6 +14,12 @@ val tauriProperties = Properties().apply {
     }
 }
 
+val keystoreProperties = Properties()
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
+}
+
 android {
     compileSdk = 36
     namespace = "com.mytv.app"
@@ -40,6 +46,31 @@ android {
             }
         }
         getByName("release") {
+            if (keystorePropertiesFile.exists()) {
+                val storeFilePath = keystoreProperties.getProperty("storeFile")
+                    ?: throw GradleException("Missing storeFile in keystore.properties.")
+                val storePasswordValue = keystoreProperties.getProperty("storePassword")
+                    ?: throw GradleException("Missing storePassword in keystore.properties.")
+                val keyAliasValue = keystoreProperties.getProperty("keyAlias")
+                    ?: throw GradleException("Missing keyAlias in keystore.properties.")
+                val keyPasswordValue = keystoreProperties.getProperty("keyPassword")
+                    ?: throw GradleException("Missing keyPassword in keystore.properties.")
+                val releaseStoreFile = rootProject.file(storeFilePath)
+                if (!releaseStoreFile.isFile) {
+                    throw GradleException("Android release keystore does not exist: $releaseStoreFile")
+                }
+                signingConfigs.create("release").apply {
+                    storeFile = releaseStoreFile
+                    storePassword = storePasswordValue
+                    keyAlias = keyAliasValue
+                    keyPassword = keyPasswordValue
+                }
+                signingConfig = signingConfigs.getByName("release")
+            } else if (System.getenv("FDROID_BUILD") != "1") {
+                throw GradleException(
+                    "Android release signing is required. Create src-tauri/gen/android/keystore.properties."
+                )
+            }
             optimization {
                enable = true
             }

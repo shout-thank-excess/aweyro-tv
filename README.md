@@ -189,8 +189,11 @@ npm run tauri -- android build --target aarch64 armv7 x86_64 --apk --ci
 ```
 
 The universal APK is written to `src-tauri/gen/android/app/build/outputs/apk/universal/release/`.
+Android release builds require a configured keystore and fail instead of silently producing an unsigned APK.
 
-> 🔏 The build is **unsigned** unless you configure Android release signing. Sign it with your own keystore before distributing.
+To configure Android release signing locally, create `src-tauri/gen/android/keystore.properties` (ignored by Git) with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`. The Gradle release build uses this signing configuration automatically. Do not commit the properties file or keystore.
+
+The release APK is signed with the configured keystore. Source-build services that must sign with their own key (such as F-Droid) can explicitly opt into an unsigned build by setting `FDROID_BUILD=1`.
 
 </details>
 
