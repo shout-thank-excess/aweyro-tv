@@ -817,29 +817,24 @@ test("regular playback buffers multi-digit channel entry and ignores stale timeo
 
   enter("1");
   const staleTimer = app.timers.at(-1);
-  assert.equal(app.elements.get("channelNumber").textContent, "1");
-  assert.equal(app.elements.get("channelEntryOverlay").textContent, "1");
-  assert.equal(app.elements.get("channelEntryOverlay").getAttribute("aria-label"), "Channel 1");
-  assert.equal(app.elements.get("channelEntryOverlay").hidden, false);
-  assert.equal(app.elements.get("channelNumber").getAttribute("data-channel-entry"), "true");
+  assert.equal(app.elements.get("channelTuneNumber").textContent, "1");
+  assert.equal(app.elements.get("channelTuneIndicator").hidden, false);
   enter("2");
   const currentTimer = app.timers.at(-1);
   assert.equal(staleTimer.cancelled, true);
-  assert.equal(currentTimer.delay, 4500);
-  assert.equal(app.elements.get("channelNumber").textContent, "12");
-  assert.equal(app.elements.get("channelEntryOverlay").textContent, "12");
-  assert.equal(app.elements.get("channelEntryOverlay").getAttribute("aria-label"), "Channel 12");
+  assert.equal(currentTimer.delay, 2000);
+  assert.equal(app.elements.get("channelTuneNumber").textContent, "12");
+  assert.equal(app.elements.get("channelNumber").textContent, "01");
   assert.equal(app.state().playback.channelId, app.state().channels[0].id);
 
   staleTimer.callback();
   assert.equal(app.state().playback.channelId, app.state().channels[0].id);
-  assert.equal(app.elements.get("channelNumber").textContent, "12");
-  assert.equal(app.elements.get("channelEntryOverlay").textContent, "12");
+  assert.equal(app.elements.get("channelTuneNumber").textContent, "12");
   currentTimer.callback();
   assert.equal(app.state().playback.channelId, app.state().channels[11].id);
   assert.equal(app.elements.get("channelNumber").textContent, "12");
-  assert.equal(app.elements.get("channelEntryOverlay").hidden, true);
-  assert.equal(app.elements.get("channelEntryOverlay").getAttribute("aria-label"), null);
+  assert.equal(app.elements.get("channelTuneIndicator").hidden, true);
+  assert.equal(app.elements.get("channelTuneNumber").textContent, "");
   assert.equal(app.elements.get("channelNumber").getAttribute("data-channel-entry"), null);
 });
 
@@ -853,17 +848,15 @@ test("zero can lead a channel number and tunes only after the entry timeout", ()
   const enter = key => handleKeydown({ type: "keydown", key, preventDefault() {} });
 
   enter("0");
-  assert.equal(app.elements.get("channelEntryOverlay").textContent, "0");
-  assert.equal(app.elements.get("channelEntryOverlay").getAttribute("aria-label"), "Channel 0");
+  assert.equal(app.elements.get("channelTuneNumber").textContent, "0");
   const zeroTimer = app.timers.at(-1);
   enter("2");
   assert.equal(zeroTimer.cancelled, true);
-  assert.equal(app.elements.get("channelEntryOverlay").textContent, "02");
-  assert.equal(app.elements.get("channelEntryOverlay").getAttribute("aria-label"), "Channel 02");
+  assert.equal(app.elements.get("channelTuneNumber").textContent, "02");
   assert.equal(app.state().playback.channelId, app.state().channels[0].id);
+  assert.equal(app.timers.at(-1).delay, 2000);
   app.timers.at(-1).callback();
   assert.equal(app.state().playback.channelId, app.state().channels[1].id);
-  assert.equal(app.elements.get("channelEntryOverlay").hidden, true);
 });
 
 test("channel entry shows each typed digit before tuning to the completed number", () => {
@@ -877,16 +870,15 @@ test("channel entry shows each typed digit before tuning to the completed number
 
   enter("1");
   const firstDigitTimer = app.timers.at(-1);
-  assert.equal(app.elements.get("channelEntryOverlay").textContent, "1");
+  assert.equal(app.elements.get("channelTuneNumber").textContent, "1");
   assert.equal(app.state().playback.channelId, app.state().channels[0].id);
   enter("7");
   assert.equal(firstDigitTimer.cancelled, true);
-  assert.equal(app.elements.get("channelEntryOverlay").textContent, "17");
-  assert.equal(app.elements.get("channelEntryOverlay").getAttribute("aria-label"), "Channel 17");
+  assert.equal(app.elements.get("channelTuneNumber").textContent, "17");
   assert.equal(app.state().playback.channelId, app.state().channels[0].id);
+  assert.equal(app.timers.at(-1).delay, 2000);
   app.timers.at(-1).callback();
   assert.equal(app.state().playback.channelId, app.state().channels[16].id);
-  assert.equal(app.elements.get("channelEntryOverlay").hidden, true);
 });
 
 test("repeated digit keydown does not corrupt a pending channel entry", () => {
@@ -904,12 +896,13 @@ test("repeated digit keydown does not corrupt a pending channel entry", () => {
 
   enter("2");
   const timer = app.timers.at(-1);
-  assert.equal(timer.delay, 4500);
+  assert.equal(timer.delay, 2000);
   enter("2", true);
   assert.equal(app.timers.at(-1), timer);
-  assert.equal(app.elements.get("channelNumber").textContent, "2");
+  assert.equal(app.elements.get("channelTuneNumber").textContent, "2");
   timer.callback();
   assert.equal(app.state().playback.channelId, app.state().channels[1].id);
+  assert.equal(app.elements.get("channelNumber").textContent, "02");
 });
 
 test("active channel and video metadata survive localized rerenders", () => {
@@ -949,10 +942,11 @@ test("channel entry ignores text-field digits and restores the current number fo
   assert.equal(app.timers.length, 0);
   enter("9");
   enter("9");
-  assert.equal(app.elements.get("channelNumber").textContent, "99");
+  assert.equal(app.elements.get("channelTuneNumber").textContent, "99");
   app.timers.at(-1).callback();
   assert.equal(app.state().playback.channelId, app.state().channels[0].id);
   assert.equal(app.elements.get("channelNumber").textContent, "01");
+  assert.equal(app.elements.get("channelTuneIndicator").hidden, true);
 });
 
 test("native fullscreen digit events work independently of WebView focus", () => {
@@ -966,11 +960,12 @@ test("native fullscreen digit events work independently of WebView focus", () =>
   app.elements.get("tvMenuDialog").close();
   const [handleDigit] = app.context.window.listeners["tv-digit"];
   handleDigit({ type: "tv-digit", detail: { digit: "2" }, preventDefault() {} });
-  assert.equal(app.elements.get("channelNumber").textContent, "2");
-  assert.equal(app.elements.get("channelEntryOverlay").textContent, "2");
+  assert.equal(app.elements.get("channelTuneNumber").textContent, "2");
   assert.equal(app.state().playback.channelId, app.state().channels[0].id);
-  app.timers.find(timer => timer.delay === 4500).callback();
+  assert.equal(app.elements.get("channelNumber").textContent, "01");
+  app.timers.find(timer => timer.delay === 2000).callback();
   assert.equal(app.state().playback.channelId, app.state().channels[1].id);
+  assert.equal(app.elements.get("channelNumber").textContent, "02");
 });
 
 test("TV playback controls hide after 5.5 seconds and remote input reveals them", () => {
@@ -1000,8 +995,10 @@ test("current channel remains selected while a separate focus ring moves", () =>
   assert.match(styleSource, /\.tv-channel-option\.active,.tv-channel-option\[aria-current=true\]\{border:2px solid #fff;background:var\(--accent\);color:var\(--accent-text\)/);
   assert.match(styleSource, /\.channel\.active,.channel\[aria-current=true\]\{border:2px solid #fff;background:var\(--accent\);color:var\(--accent-text\)/);
   assert.match(styleSource, /select option:checked\{background:var\(--accent\);color:var\(--accent-text\)\}/);
-  assert.match(styleSource, /\.channel-entry-overlay\{[^}]*top:24px;right:24px/);
-  assert.match(styleSource, /\.channel-entry-overlay::before\{content:"CH " attr\(data-channel-entry\)/);
+  assert.match(htmlSource, /id="channelTuneIndicator" class="channel-tune-indicator"/);
+  assert.match(htmlSource, /id="channelTuneNumber"/);
+  assert.match(styleSource, /\.channel-tune-indicator\{[^}]*top:50%;right:7vw/);
+  assert.match(styleSource, /\.channel-tune-indicator strong\{[^}]*font-size:3\.2rem/);
 
   const app = createApp({
     channels: [
@@ -1021,8 +1018,8 @@ test("current channel remains selected while a separate focus ring moves", () =>
 });
 
 test("Settings About reads app version metadata and opens repository and policy externally", async () => {
-  assert.equal(appConfig.version, "2.6.0");
-  assert.equal(appConfig.bundle.android.versionCode, 2006001);
+  assert.equal(appConfig.version, "2.6.1");
+  assert.equal(appConfig.bundle.android.versionCode, 2006002);
   assert.match(androidBuildConfig, /versionName = tauriProperties\.getProperty\("tauri\.android\.versionName", "1\.0"\)$/m);
   const openedUrls = [];
   const app = createApp({

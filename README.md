@@ -99,7 +99,7 @@ These are captures of the running app in the Android TV emulator, not photos of 
 | Open channel list, guide and settings | **MENU** (or the on-screen menu button) |
 | Next / previous channel while watching | **Up / Down** |
 | Move selection while the menu is open | **Up / Down** |
-| Enter a channel number | Press number keys; a badge shows the digits at the upper-right, then playback switches when entry pauses |
+| Enter a channel number | Press number keys; the entered number appears in the channel panel near the center-right, then playback switches 2 seconds after the last digit |
 
 The app opens in an immersive full-screen layout. Titles and controls hide after 5.5 seconds of playback and return when you press a key or touch the screen.
 

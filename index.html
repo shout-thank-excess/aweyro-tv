@@ -21,7 +21,6 @@
     <section class="player-panel">
       <div class="screen-wrap">
         <div id="player" aria-label="YouTube video player"></div>
-        <div id="channelEntryOverlay" class="channel-entry-overlay" role="status" aria-live="polite" aria-atomic="true" hidden></div>
         <div id="emptyState" class="empty-state">
           <div class="signal">▶</div>
           <h1 data-i18n="welcomeTitle">Your TV, your channels.</h1>
@@ -40,6 +39,9 @@
           </div>
           <small class="channel-help" data-i18n="channelHelp">UP / DOWN · SWITCH CHANNELS</small>
         </div>
+      </div>
+      <div id="channelTuneIndicator" class="channel-tune-indicator" role="status" aria-live="polite" hidden>
+        <small data-i18n="channel">CHANNEL</small><strong id="channelTuneNumber"></strong>
       </div>
       <p id="notice" role="status" class="notice"></p>
       <div id="discoveryProgressWrap" class="discovery-progress" hidden>

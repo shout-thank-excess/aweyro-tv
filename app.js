@@ -1,11 +1,11 @@
-/* Aweyro TV 2.6.0 — local-first TV surfer with bounded batch discovery. */
+/* Aweyro TV 2.6.1 — local-first TV surfer with bounded batch discovery. */
 const STORE = "my-tv-2.0-state";
 const DISCOVERY_BATCH_SIZE = 10;
 const DAILY_NEW_VIDEO_LIMIT = 50;
 const MAX_CHANNELS = 100;
 const DAILY_SEARCH_ATTEMPT_LIMIT = 5;
 const TV_OVERLAY_IDLE_MS = 5500;
-const CHANNEL_ENTRY_DELAY_MS = 4500;
+const CHANNEL_ENTRY_DELAY_MS = 2000;
 const DEFAULT_CHANNELS = [
   { name: "Movies", topic: "full movies official films", searchTopics: ["full-length feature films", "complete full movie official film", "independent feature-length movie"] },
   { name: "Classic Movies", topic: "classic full-length films public domain", searchTopics: ["classic feature film full movie official", "public domain classic movie full length", "restored classic cinema full film"] },
@@ -1102,21 +1102,15 @@ function handleTvDpad(direction) {
 
 function renderChannelNumber() {
   const element = $("channelNumber");
-  const overlay = $("channelEntryOverlay");
-  overlay.hidden = !channelEntryBuffer;
-  const entry = channelEntryBuffer;
-  overlay.textContent = entry;
+  const indicator = $("channelTuneIndicator");
+  const enteredNumber = $("channelTuneNumber");
+  indicator.hidden = !channelEntryBuffer;
+  enteredNumber.textContent = channelEntryBuffer;
   if (channelEntryBuffer) {
-    overlay.setAttribute("data-channel-entry", entry);
-    overlay.setAttribute("aria-label", `Channel ${entry}`);
-    element.textContent = channelEntryBuffer;
-    element.setAttribute("data-channel-entry", "true");
+    element.removeAttribute("data-channel-entry");
   } else {
-    overlay.removeAttribute("data-channel-entry");
-    overlay.removeAttribute("aria-label");
     const channel = state.channels[currentChannel];
     element.textContent = channel ? padTwo(currentChannel + 1) : "--";
-    element.removeAttribute("data-channel-entry");
   }
 }
 

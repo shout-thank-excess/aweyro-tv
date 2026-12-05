@@ -1,0 +1,5 @@
+Aweyro TV 2.6.1:
+
+* Restores the v2.5.0-style channel-number indicator near the center-right of the playback screen.
+* Tunes after a 2-second pause following the last digit.
+* Fixes zero and numeric keypad digit entry.
