@@ -1,45 +1,68 @@
-# Aweyro TV
+<div align="center">
 
-**📺 A remote-first TV channel surfer for Android TV and Linux.**
+# 📺 Aweyro TV
 
-Aweyro TV turns 🎬 YouTube search results into numbered, customizable channel queues with a simple TV guide. Its Android TV experience follows the familiar set-top-box model: fullscreen playback, a channel list, and menus made for a 🕹️ remote.
+**A remote-first TV channel surfer for Android TV and Linux**
+
+Turn 🎬 YouTube search results into numbered, customizable channels with a simple TV guide.
+
+[⬇️ Downloads](https://github.com/shout-thank-excess/aweyro-tv/releases) · [💻 Source code](https://github.com/shout-thank-excess/aweyro-tv) · [📜 Dependency notices](THIRD_PARTY_NOTICES.md)
+
+![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue) ![Android](https://img.shields.io/badge/Android%20TV-7.0%2B-green) ![Linux](https://img.shields.io/badge/Linux-AppImage-orange)
 
 ![Aweyro TV fullscreen player and remote-opened channel menu mockup](assets/veyro-tv-ui-mockup.svg)
 
 *Representative UI mockup, not a device screenshot.*
 
-[**Downloads and releases**](https://github.com/shout-thank-excess/aweyro-tv/releases) · [Source code](https://github.com/shout-thank-excess/aweyro-tv) · [Dependency notices](THIRD_PARTY_NOTICES.md)
+</div>
 
-Aweyro TV project code is licensed under [GNU GPL-3.0-or-later](LICENSE). Third-party dependencies and their license notices remain under their respective terms; see `THIRD_PARTY_NOTICES.md` and `licenses/`.
+---
 
-## Platforms
+## 🤔 What is Aweyro TV?
 
-| Platform | Package | Minimum | Notes |
+Remember flipping through channels on a set-top box? Aweyro TV brings that feeling to YouTube.
+
+- 🔍 It **searches YouTube** for videos on topics like movies, comedy and music.
+- 📡 It **groups them into numbered "channels"** that you flip through with your remote.
+- 🗓️ It **shows a TV guide** with what's playing now and what's next.
+
+> ℹ️ **Good to know:** These are YouTube search collections, not licensed broadcast channels. Aweyro TV never downloads videos. It plays them through YouTube's embedded player.
+
+---
+
+## ✨ Features
+
+- 🕹️ **Remote-first design.** It starts fullscreen on Android TV, with channel switching, guide browsing and settings all on the remote.
+- 🚀 **Easy first-run setup.** Pick your interface language, discovery language and theme. Everything is saved and can be changed later.
+- 🤖 **Automatic discovery.** Built-in or custom channels fill themselves with videos.
+- 📖 **TV guide overlay.** See the current and upcoming videos with estimated local start times.
+- 🎨 **Five theme presets.** The interface is available in English, Spanish, Hindi and Arabic.
+- 🔒 **Private and local.** There are no accounts and no cloud sync. Channels and history stay on your device.
+
+---
+
+## 💻 Supported Platforms
+
+| Platform | Package | Requirements | Notes |
 | --- | --- | --- | --- |
-| Android TV / TV boxes | Universal APK | Android 7.0 (API 24), ARMv7, ARM64, or x86_64 | Remote MENU opens the options; Up/Down changes channel during playback. |
-| Linux desktop | x86_64 AppImage | GTK 3 and WebKitGTK 4.1 runtime libraries | Built on CachyOS; other distributions may need to install these runtime packages. |
+| 📺 Android TV / TV boxes | Universal APK | Android 7.0 (API 24), ARMv7, ARM64 or x86_64 | **MENU** opens options. **Up/Down** changes channel during playback. |
+| 🐧 Linux desktop | x86_64 AppImage | GTK 3 and WebKitGTK 4.1 | Built on CachyOS. Other distros may need these runtime packages. |
 
-Android 7 behavior has been checked in an Android TV emulator. Physical TV and Linux desktop UI testing have not been performed.
+> ⚠️ **Testing status:** Android 7 behavior has been checked in an Android TV emulator. Physical TV and Linux desktop UI testing have not been performed.
 
-## What it does
+---
 
-- Starts fullscreen on Android TV and supports remote-first channel switching, guide browsing, and settings.
-- Offers first-run setup for interface language, discovery language, and theme; settings persist and remain changeable later.
-- Automatically discovers videos for built-in or custom channel collections and plays through a queue with a TV guide.
-- Keeps channel and playback state local to each device. Aweyro TV does not download videos or provide licensed broadcast channels.
+## 🚀 Quick Start
 
-## Screenshots
+### 📺 Android TV
+1. Download the APK from the [Releases page](https://github.com/shout-thank-excess/aweyro-tv/releases).
+2. Install it on your TV or TV box.
+3. Follow the first-run setup, then start watching.
 
-These are captures of the running Aweyro TV app, not photographs of a physical TV. Platform labels identify the Android TV emulator.
+### 🐧 Linux (AppImage)
+Download the AppImage from [Releases](https://github.com/shout-thank-excess/aweyro-tv/releases). If it won't start, install the GTK 3 and WebKitGTK 4.1 runtime packages.
 
-![Aweyro TV Android TV first-run language and theme setup](assets/screenshots/veyro-tv-android-first-run.png)
-
-![Aweyro TV Android TV remote-opened channel menu](assets/screenshots/veyro-tv-android-channel-menu.png)
-
-![Aweyro TV Android TV guide and channel queue](assets/screenshots/veyro-tv-android-guide.png)
-
-## Run on Linux
-
+### 🌐 Linux / Browser (run from source)
 1. Extract this folder.
 2. Install the search dependency:
 
@@ -53,69 +76,140 @@ These are captures of the running Aweyro TV app, not photographs of a physical T
    python server.py
    ```
 
-4. Open **http://localhost:8000** in a browser and keep the terminal open while using the app.
+4. Open **http://localhost:8000** and keep the terminal open while you use the app.
 
-Prebuilt Linux x86_64 AppImage downloads are published with the [Aweyro TV releases](https://github.com/shout-thank-excess/aweyro-tv/releases). The AppImage was built on CachyOS Linux; other distributions may need GTK 3 and WebKitGTK 4.1 runtime packages.
+---
 
-## Channels, language, and guide
+## 📸 Screenshots
 
-- The lineup starts with 28 built-in discovery collections, including focused movie categories (classic, independent, action/adventure, science fiction/fantasy, romance/drama, mystery/thriller, and family/animation), comedy, comedy shows, and music. These are YouTube search collections, not licensed linear TV channels. Users can add persistent channels with custom discovery topics from Settings or the TV remote menu.
-- On the first Android TV launch, a remote-friendly setup asks for interface language, discovery language, and theme before automatic discovery starts. Choices are saved and can be changed later in Settings. On the website, automatic discovery starts in **Any language**. The preferred discovery language can be selected from a broad ISO language list or entered by name/code. Discover now saves the current selection before searching. Language influences search wording but does not guarantee or verify the spoken language of a video.
-- Each channel card has a Guide button beside Watch. The guide opens as an overlay, shows the current and upcoming queue items with estimated local start times based on known durations, and recalculates after playback or selection changes. Select an item to play it from the beginning.
-- A channel's first Watch starts a randomly selected unplayed video at either its 1/3 or 2/3 point when duration is known, never at 0:00. Subsequent videos start at 0:00 and continue through each queued video once before discovery refills the queue. If duration is unknown, the first video starts at the beginning.
-- Switching channels stops the single shared YouTube player; other channels do not play or download in the background. Each channel saves only its current video position and off-air time, then catches up by that elapsed time when selected again, advancing through known video durations and queue items. No per-channel player or video files are created. Catch-up is approximate when a video's duration is unknown.
-- During discovery, a progress bar appears under the player and disappears when the current discovery run completes.
-- Settings contains discovery status and the manual Discover action, a persisted interface language (English, Spanish, Hindi, or Arabic), a separate preferred discovery language, five saved theme presets, channel creation, and optional manual search/video-add tools. Language and theme settings are saved together and restored on relaunch. Lightweight menu and channel-selection transitions honor reduced-motion preferences.
-- If YouTube blocks autoplay, press **Play** to resume. Videos that fail in the embedded player are skipped where possible.
-- Spoken-language labels are **confirmed** only when explicit audio-language metadata exists, **likely** when inferred from title/description or script, and otherwise **unknown**.
+These are captures of the running app in the Android TV emulator, not photos of a physical TV.
 
-## Android compatibility
+| First-run setup | Channel menu | Guide and queue |
+| --- | --- | --- |
+| ![First-run language and theme setup](assets/screenshots/veyro-tv-android-first-run.png) | ![Remote-opened channel menu](assets/screenshots/veyro-tv-android-channel-menu.png) | ![Guide and channel queue](assets/screenshots/veyro-tv-android-guide.png) |
 
-The Android release supports Android 7.0 (API 24) and newer, and is packaged for 32-bit ARMv7, 64-bit ARM, and x86_64 devices, including common TV boxes. Android 6 (API 23) is not supported by this Tauri 2 build.
+---
 
-On Android, the app opens in an immersive, full-screen player layout. Playback titles and controls hide after 5.5 seconds of active playback and return when a remote key or pointer input is received. Use the remote's **MENU** key (or the on-screen menu button) to open the channel list, guide, and settings. While watching, **Up/Down** switches to the next/previous channel; while the channel menu is open, those arrows move the selection.
+## 🎮 Using the App
 
-The Android frontend is bundled for Chromium 53, the WebView version commonly shipped with Android 7, with compatibility shims for older JavaScript and DOM APIs. Android also uses an ES5-compatible Tauri IPC bridge because WebView 53 cannot parse Tauri's newer injected IPC script.
+### 📺 Android remote controls
 
-The Android build pins Jackson to 2.14.3 because 2.15.3 references `java.lang.BootstrapMethodError`, which is unavailable on Android 7 and caused startup to crash. The coral, plum, and green Aweyro TV icon is authored in `assets/my-tv-icon.svg`; Android 7-compatible density-specific launcher icons are in the Android app's `mipmap-*` resources.
+| Action | Button |
+| --- | --- |
+| Open channel list, guide and settings | **MENU** (or the on-screen menu button) |
+| Next / previous channel while watching | **Up / Down** |
+| Move selection while the menu is open | **Up / Down** |
 
-### Build an Android APK
+The app opens in an immersive full-screen layout. Titles and controls hide after 5.5 seconds of playback and return when you press a key or touch the screen.
 
-Install Node.js, JDK 17 or newer, Rust with the `aarch64-linux-android`, `armv7-linux-androideabi`, and `x86_64-linux-android` targets, and Android SDK platform 36 with its NDK. From the project root, run:
+### 📡 Channels
+
+- The lineup starts with **28 built-in collections**. These include classic, independent, action/adventure, sci-fi/fantasy, romance/drama, mystery/thriller and family/animation movies, plus comedy, comedy shows and music.
+- You can **add your own channels** with custom topics from Settings or the TV remote menu.
+- Each channel card has a **Guide** button next to **Watch**.
+
+### 🗓️ The Guide
+
+The guide opens as an overlay. It shows the current and upcoming videos with estimated start times based on known durations. Select any item to play it from the beginning.
+
+### ⏯️ How playback works
+
+- The first time you watch a channel, it starts a random unplayed video at its **1/3 or 2/3 point**, never at 0:00, when the duration is known. If the duration is unknown, it starts at the beginning.
+- Later videos start at 0:00 and play through the queue once before discovery refills it.
+- Only **one shared YouTube player** runs. Other channels don't play or download in the background.
+- Each channel saves its video position and off-air time. When you return, it **catches up** by the elapsed time. This is approximate when a video's duration is unknown.
+- If YouTube blocks autoplay, press **Play**. Videos that fail to embed are skipped where possible.
+
+### 🌍 Language
+
+- On Android TV, setup asks for your interface language and discovery language. On the website, discovery starts in **Any language**.
+- You can pick the discovery language from a broad ISO list, or type a name or code.
+- Language **influences search wording but does not guarantee** the spoken language of a video.
+- Spoken-language labels mean:
+  - ✅ **Confirmed:** explicit audio-language metadata exists.
+  - 🤔 **Likely:** inferred from the title, description or script.
+  - ❓ **Unknown:** neither of the above.
+
+---
+
+## 🔎 Automatic Discovery
+
+- 🆕 On first launch, each channel is filled to **at least 10 queued videos**, and the first channel with results starts playing. Channels are searched in lineup order, so earlier channels can play while later ones load.
+- 🔄 When a queue runs out, the app fetches up to 10 more.
+- 🛡️ Discovery is capped at **50 new videos per channel per day**. Failed searches keep earlier results, show the error and retry up to 3 times per session with backoff. You can also press **Discover now** in Settings.
+- 🧹 Duplicate video IDs are skipped, and existing videos are kept.
+- 📊 A progress bar under the player shows discovery status and disappears when the run finishes.
+- 🗄️ **Website:** results are stored in `data/mytv.sqlite3`. It uses the local Python server and `yt-dlp`.
+- 📱 **Android and packaged app:** search runs through Tauri's native network client with no Python process. Results, channel state and history stay in the app's local storage.
+
+---
+
+## ⚠️ Limitations
+
+- YouTube search here relies on **interfaces that aren't official, stable APIs**. YouTube can change or block them, or restrict embedding for individual videos.
+- Search results don't guarantee that every video will play.
+- The Movies category may return trailers, clips or films of varying availability. Full-length films and 24 hours of playback aren't guaranteed.
+- If YouTube is unavailable or changes its search interface, retry later.
+
+---
+
+## 🔐 Local Data and Privacy
+
+Each device keeps its own discovery database and browser history. There is no account and no cloud sync. The existing browser storage key (`my-tv-2.0-state`) is retained, so previously added channels and videos are preserved.
+
+---
+
+## 🛠️ For Developers
+
+<details>
+<summary><b>🤖 Android compatibility details</b></summary>
+
+- Supports Android 7.0 (API 24) and newer on 32-bit ARMv7, 64-bit ARM and x86_64. Android 6 (API 23) is not supported by this Tauri 2 build.
+- The frontend is bundled for **Chromium 53**, the WebView commonly shipped with Android 7, with shims for older JavaScript and DOM APIs.
+- An ES5-compatible Tauri IPC bridge is used because WebView 53 can't parse Tauri's newer injected IPC script.
+- Jackson is pinned to **2.14.3**. Version 2.15.3 references `java.lang.BootstrapMethodError`, which Android 7 lacks, and it crashed the app at startup.
+- The coral, plum and green icon is authored in `assets/my-tv-icon.svg`. Android 7-compatible launcher icons are in the `mipmap-*` resources.
+
+</details>
+
+<details>
+<summary><b>📦 Build an Android APK</b></summary>
+
+**Prerequisites:**
+- Node.js
+- JDK 17 or newer
+- Rust with the `aarch64-linux-android`, `armv7-linux-androideabi` and `x86_64-linux-android` targets
+- Android SDK platform 36 with its NDK
+
+**Build** from the project root:
 
 ```bash
 npm ci
 npm run tauri -- android build --target aarch64 armv7 x86_64 --apk --ci
 ```
 
-The universal APK is written under `src-tauri/gen/android/app/build/outputs/apk/universal/release/`. Tauri's build command produces an unsigned APK unless Android release signing is configured; sign it with your own keystore before distribution.
+The universal APK is written to `src-tauri/gen/android/app/build/outputs/apk/universal/release/`.
 
-## Automatic discovery
+> 🔏 The build is **unsigned** unless you configure Android release signing. Sign it with your own keystore before distributing.
 
-- On first launch, the app automatically fills each channel to at least ten queued videos and starts the first available channel when results arrive. Existing saved videos count toward the queue. Channels are searched in lineup order, and completed results are added immediately so earlier channels can play while later channels are still loading. Default channels use several category-specific search phrases, trying alternate phrases when a queue remains short. When a channel's unplayed queue runs out, it searches for another batch of up to ten and continues playback when results arrive.
-- Discovery is bounded to up to 50 new videos per channel per day. Search attempts are bounded; failed channel searches preserve successful results, show the error, and retry automatically with backoff up to three times during that app session. You can also use Discover now in Settings.
-- On the website, results are stored in `data/mytv.sqlite3`; on Android, discovery results, channel state, and play history stay in the app's local storage.
-- Existing channel videos are retained and merged with discovered results; duplicate video IDs are skipped.
-- The packaged Tauri app performs YouTube search through its native network client and does not need a separate Python process. The website/PWA uses the local Python server and `yt-dlp`.
-- Discovery errors are shown in the app. Retry later if YouTube is unavailable or changes its search interface.
+</details>
 
-## Search and playback limitations
+<details>
+<summary><b>🧪 yt-dlp client probe</b></summary>
 
-The website's open-source `yt-dlp` client and the Android app's native YouTube search rely on interfaces that are not official stable search APIs. YouTube can change those interfaces, block requests, or restrict embedding for individual videos. Search results are not a guarantee that every video will play. Aweyro TV does not download videos; playback uses YouTube's embedded player.
-
-The Movies category searches for movie-related uploads; results may include trailers, clips, or films of varying availability. The app cannot guarantee full-length films or 24 hours of playback from the discovered queue.
-
-## Local data and devices
-
-Each device keeps its own discovery database and browser history. There is no account or cloud sync. The existing browser storage key (`my-tv-2.0-state`) is retained so previously added channels and videos are preserved.
-
-## yt-dlp client probe
-
-The separate `discovery_client_probe.py` script compares YouTube client variants against the existing search workload. Run it from the working copy:
+`discovery_client_probe.py` compares YouTube client variants against the existing search workload.
 
 ```bash
 source .venv/bin/activate
 python discovery_client_probe.py
 ```
 
-The probe is read-only. Its results are not proof that videos will be playable or in the selected spoken language.
+The probe is read-only. Its results don't prove that videos will be playable or in the selected spoken language.
+
+</details>
+
+---
+
+## 📄 License
+
+Aweyro TV project code is licensed under [GNU GPL-3.0-or-later](LICENSE). Third-party dependencies remain under their own terms. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and the `licenses/` folder.
