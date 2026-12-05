@@ -1179,6 +1179,7 @@ function renderChannels() {
   state.channels.forEach((channel, index) => {
     const card = document.createElement("article");
     card.className = `channel${index === currentChannel ? " active" : ""}`;
+    card.setAttribute("aria-current", index === currentChannel ? "true" : "false");
     const top = document.createElement("div");
     top.className = "channel-top";
     const title = document.createElement("h3");

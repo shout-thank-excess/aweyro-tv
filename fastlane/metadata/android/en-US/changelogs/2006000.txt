@@ -1,0 +1,5 @@
+Aweyro TV 2.6.0:
+
+* Made the current channel unmistakable at rest and kept its selected state visible while remote focus moves.
+* Added a distinct high-contrast focus ring for remote and keyboard navigation across menus and settings.
+* Improved selected option indicators in the first-run setup and settings controls.

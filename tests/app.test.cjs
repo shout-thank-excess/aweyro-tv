@@ -10,6 +10,7 @@ const styleSource = fs.readFileSync(path.join(__dirname, "..", "styles.css"), "u
 const buildSource = fs.readFileSync(path.join(__dirname, "..", "scripts/build-frontend.cjs"), "utf8");
 const privacySource = fs.readFileSync(path.join(__dirname, "..", "PRIVACY.md"), "utf8");
 const appConfig = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "src-tauri/tauri.conf.json"), "utf8"));
+const androidBuildConfig = fs.readFileSync(path.join(__dirname, "..", "src-tauri/gen/android/app/build.gradle.kts"), "utf8");
 const defaultNames = [
   "Movies", "Classic Movies", "Independent Films", "Action & Adventure Movies",
   "Science Fiction & Fantasy Movies", "Romance & Drama Movies", "Mystery & Thriller Movies",
@@ -930,15 +931,35 @@ test("TV playback controls hide after 5.5 seconds and remote input reveals them"
   assert.equal(app.timers.at(-1).delay, 5500);
 });
 
-test("TV menu, channel, and settings selection remain conspicuous with keyboard focus", () => {
-  assert.match(styleSource, /button:focus,a\[href\]:focus,input:focus,select:focus,textarea:focus\{[^}]*outline:3px solid #fff;outline-offset:3px;[^}]*var\(--accent\)/);
-  assert.match(styleSource, /\.first-run-dialog :focus,.first-run-choice-dialog :focus\{outline:3px solid #fff/);
-  assert.match(styleSource, /\.tv-channel-option\.active\{border:2px solid #fff;background:var\(--accent\);color:var\(--accent-text\)/);
-  assert.match(styleSource, /\.channel\.active\{border:2px solid #fff;background:var\(--accent\);color:var\(--accent-text\)/);
+test("current channel remains selected while a separate focus ring moves", () => {
+  assert.match(styleSource, /button:focus,a\[href\]:focus,input:focus,select:focus,textarea:focus,summary:focus,\[role=tab\]:focus,\[role=option\]:focus,\[tabindex\]:focus\{[^}]*outline:3px solid #fff;outline-offset:3px;[^}]*var\(--accent\)/);
+  assert.match(styleSource, /\.first-run-choice-options button\[aria-pressed=true\]\{[^}]*color:var\(--accent-text\);font-weight:700\}/);
+  assert.match(styleSource, /\.first-run-choice-options button\[aria-pressed=true\]::after\{content:"✓"/);
+  assert.match(styleSource, /\.tv-channel-option\.active,.tv-channel-option\[aria-current=true\]\{border:2px solid #fff;background:var\(--accent\);color:var\(--accent-text\)/);
+  assert.match(styleSource, /\.channel\.active,.channel\[aria-current=true\]\{border:2px solid #fff;background:var\(--accent\);color:var\(--accent-text\)/);
+  assert.match(styleSource, /select option:checked\{background:var\(--accent\);color:var\(--accent-text\)\}/);
   assert.match(styleSource, /\.channel-entry-overlay\{[^}]*font-size:clamp\(4rem/);
+
+  const app = createApp({
+    channels: [
+      { name: "First", videos: [{ id: "video-000001", title: "First", duration: 60 }] },
+      { name: "Second", videos: [{ id: "video-000002", title: "Second", duration: 60 }] }
+    ],
+    playHistory: {}
+  });
+  app.context.playAt(1, 0);
+  app.context.renderChannels();
+  const cards = app.elements.get("channels").children;
+  const menuOptions = app.elements.get("tvChannelList").children;
+  assert.equal(cards[0].getAttribute("aria-current"), "false");
+  assert.equal(cards[1].getAttribute("aria-current"), "true");
+  assert.equal(menuOptions[0].getAttribute("aria-current"), "false");
+  assert.equal(menuOptions[1].getAttribute("aria-current"), "true");
 });
 
 test("Settings About reads app version metadata and opens repository and policy externally", async () => {
+  assert.equal(appConfig.version, "2.6.0");
+  assert.match(androidBuildConfig, /versionName = tauriProperties\.getProperty\("tauri\.android\.versionName", "1\.0"\)$/m);
   const openedUrls = [];
   const app = createApp({
     channels: [],
