@@ -1,0 +1,6 @@
+Aweyro TV 2.6.0:
+
+* Shows remote-entered channel numbers in a compact upper-right badge while digits are entered.
+* Accepts numeric keypad digits, including zero as the first digit of a valid channel number.
+* Prevents held MENU keys from repeatedly toggling the TV menu.
+* Expands the built-in lineup to 50 distinct channels while keeping up to 50 custom channels available.

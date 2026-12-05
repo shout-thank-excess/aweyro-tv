@@ -21,24 +21,14 @@ class MainActivity : TauriActivity() {
   }
 
   override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-    if (event.action == KeyEvent.ACTION_DOWN && event.keyCode == KeyEvent.KEYCODE_MENU) {
-      appWebView?.evaluateJavascript("window.dispatchEvent(new Event('tv-menu'))", null)
+    if (event.keyCode == KeyEvent.KEYCODE_MENU) {
+      if (isInitialMenuPress(event.action, event.repeatCount)) {
+        appWebView?.evaluateJavascript("window.dispatchEvent(new Event('tv-menu'))", null)
+      }
       return true
     }
     if (event.action == KeyEvent.ACTION_DOWN) {
-      val digit = when (event.keyCode) {
-        KeyEvent.KEYCODE_0 -> "0"
-        KeyEvent.KEYCODE_1 -> "1"
-        KeyEvent.KEYCODE_2 -> "2"
-        KeyEvent.KEYCODE_3 -> "3"
-        KeyEvent.KEYCODE_4 -> "4"
-        KeyEvent.KEYCODE_5 -> "5"
-        KeyEvent.KEYCODE_6 -> "6"
-        KeyEvent.KEYCODE_7 -> "7"
-        KeyEvent.KEYCODE_8 -> "8"
-        KeyEvent.KEYCODE_9 -> "9"
-        else -> null
-      }
+      val digit = digitForKeyCode(event.keyCode)
       if (digit != null) {
         if (event.repeatCount == 0) {
           appWebView?.evaluateJavascript(
@@ -59,6 +49,19 @@ class MainActivity : TauriActivity() {
       return true
     }
     return super.dispatchKeyEvent(event)
+  }
+
+  companion object {
+    internal fun digitForKeyCode(keyCode: Int): Char? = when {
+      keyCode in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 ->
+        ('0'.code + keyCode - KeyEvent.KEYCODE_0).toChar()
+      keyCode in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 ->
+        ('0'.code + keyCode - KeyEvent.KEYCODE_NUMPAD_0).toChar()
+      else -> null
+    }
+
+    internal fun isInitialMenuPress(action: Int, repeatCount: Int): Boolean =
+      action == KeyEvent.ACTION_DOWN && repeatCount == 0
   }
 
   override fun onWindowFocusChanged(hasFocus: Boolean) {

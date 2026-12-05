@@ -99,13 +99,14 @@ These are captures of the running app in the Android TV emulator, not photos of 
 | Open channel list, guide and settings | **MENU** (or the on-screen menu button) |
 | Next / previous channel while watching | **Up / Down** |
 | Move selection while the menu is open | **Up / Down** |
+| Enter a channel number | Press number keys; a badge shows the digits at the upper-right, then playback switches when entry pauses |
 
 The app opens in an immersive full-screen layout. Titles and controls hide after 5.5 seconds of playback and return when you press a key or touch the screen.
 
 ### 📡 Channels
 
-- The lineup starts with **28 built-in collections**. These include classic, independent, action/adventure, sci-fi/fantasy, romance/drama, mystery/thriller and family/animation movies, plus comedy, comedy shows and music.
-- You can **add your own channels** with custom topics from Settings or the TV remote menu.
+- The lineup starts with **50 built-in collections**, in this order: Movies, Classic Movies, Independent Films, Action & Adventure Movies, Science Fiction & Fantasy Movies, Romance & Drama Movies, Mystery & Thriller Movies, Family & Animated Movies, Documentaries, Technology, Music, Education, News, Sports, Gaming, Travel, Food & Cooking, Science & Nature, Comedy, Comedy Shows, History & Culture, Health & Fitness, Animals, Art & Design, Business & Finance, DIY & Crafts, Kids & Family, Podcasts & Interviews, Horror Movies, Western Movies, Short Films, Anime, Cartoons, Live Concerts, Classical Music, Jazz & Blues, Dance, Stand-Up Comedy, Cooking Shows, Home & Garden, Cars & Motorsports, Space & Astronomy, Language Learning, Philosophy & Ideas, Architecture, Fashion & Style, Personal Development, Board Games & Tabletop, Outdoor Adventures, and World Cinema.
+- You can **add up to 50 of your own channels** with custom topics from Settings or the TV remote menu.
 - Each channel card has a **Guide** button next to **Watch**.
 
 ### 🗓️ The Guide

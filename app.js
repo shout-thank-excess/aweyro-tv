@@ -1,7 +1,8 @@
-/* Aweyro TV 2.5.3 — local-first TV surfer with bounded batch discovery. */
+/* Aweyro TV 2.6.0 — local-first TV surfer with bounded batch discovery. */
 const STORE = "my-tv-2.0-state";
 const DISCOVERY_BATCH_SIZE = 10;
 const DAILY_NEW_VIDEO_LIMIT = 50;
+const MAX_CHANNELS = 100;
 const DAILY_SEARCH_ATTEMPT_LIMIT = 5;
 const TV_OVERLAY_IDLE_MS = 5500;
 const CHANNEL_ENTRY_DELAY_MS = 4500;
@@ -33,7 +34,29 @@ const DEFAULT_CHANNELS = [
   { name: "Business & Finance", topic: "business finance economics explained", searchTopics: ["business finance economics explained", "personal finance investing education", "business case study interview"] },
   { name: "DIY & Crafts", topic: "DIY crafts woodworking projects", searchTopics: ["DIY woodworking project tutorial", "crafts handmade project tutorial", "home improvement DIY project"] },
   { name: "Kids & Family", topic: "family friendly educational videos", searchTopics: ["family friendly educational videos for kids", "kids science learning video", "family activities kids learning"] },
-  { name: "Podcasts & Interviews", topic: "long form podcast interview", searchTopics: ["full podcast interview episode", "long-form conversation podcast", "expert interview podcast episode"] }
+  { name: "Podcasts & Interviews", topic: "long form podcast interview", searchTopics: ["full podcast interview episode", "long-form conversation podcast", "expert interview podcast episode"] },
+  { name: "Horror Movies", topic: "horror feature films full movie", searchTopics: ["horror feature film full movie", "classic horror film full-length", "independent horror movie full film"] },
+  { name: "Western Movies", topic: "western feature films full movie", searchTopics: ["western feature film full movie", "classic western full-length movie", "spaghetti western full film"] },
+  { name: "Short Films", topic: "award winning short films", searchTopics: ["award-winning short film", "animated short film official", "independent narrative short film"] },
+  { name: "Anime", topic: "anime episodes animation", searchTopics: ["official anime episode", "anime series episode", "anime animation short film"] },
+  { name: "Cartoons", topic: "classic cartoons animated series", searchTopics: ["classic cartoon full episode", "animated series full episode", "official cartoon episode"] },
+  { name: "Live Concerts", topic: "full live concert performances", searchTopics: ["full live concert performance", "official concert film live music", "live music festival full set"] },
+  { name: "Classical Music", topic: "classical music orchestra performance", searchTopics: ["classical orchestra full performance", "symphony concert classical music", "classical music recital performance"] },
+  { name: "Jazz & Blues", topic: "jazz blues live performance", searchTopics: ["live jazz performance full set", "blues concert performance", "jazz musician concert session"] },
+  { name: "Dance", topic: "dance performance choreography", searchTopics: ["dance performance choreography", "professional dance performance", "dance class choreography tutorial"] },
+  { name: "Stand-Up Comedy", topic: "stand up comedy full performance", searchTopics: ["stand-up comedy full performance", "comedian full set live", "stand-up comedy special"] },
+  { name: "Cooking Shows", topic: "cooking show recipes chef", searchTopics: ["cooking show full episode", "chef recipe cooking program", "baking show full episode"] },
+  { name: "Home & Garden", topic: "home improvement gardening", searchTopics: ["home renovation project tour", "gardening how to guide", "landscaping garden design"] },
+  { name: "Cars & Motorsports", topic: "cars automotive motorsports", searchTopics: ["motorsports race highlights", "car review road test", "automotive engineering documentary"] },
+  { name: "Space & Astronomy", topic: "space astronomy planets universe", searchTopics: ["astronomy space documentary", "NASA space science explained", "planets universe astronomy lecture"] },
+  { name: "Language Learning", topic: "language learning lessons", searchTopics: ["language learning lesson beginner", "learn languages conversation practice", "language grammar lesson"] },
+  { name: "Philosophy & Ideas", topic: "philosophy ideas lectures", searchTopics: ["philosophy lecture ideas explained", "philosophical debate discussion", "history of philosophy lecture"] },
+  { name: "Architecture", topic: "architecture buildings design", searchTopics: ["architecture building design documentary", "architectural history buildings", "modern architecture explained"] },
+  { name: "Fashion & Style", topic: "fashion style design", searchTopics: ["fashion design documentary", "fashion history style explained", "fashion show runway collection"] },
+  { name: "Personal Development", topic: "personal development skills", searchTopics: ["personal development practical skills", "communication skills learning", "productivity habits explained"] },
+  { name: "Board Games & Tabletop", topic: "board games tabletop gameplay", searchTopics: ["board game playthrough tabletop", "tabletop roleplaying game session", "board game review and gameplay"] },
+  { name: "Outdoor Adventures", topic: "outdoor adventure hiking camping", searchTopics: ["hiking outdoor adventure documentary", "camping wilderness skills", "mountain climbing adventure film"] },
+  { name: "World Cinema", topic: "international feature films world cinema", searchTopics: ["international feature film full movie", "world cinema award-winning film", "foreign-language feature film official"] }
 ];
 const LANGUAGE_SUGGESTIONS = [
   ["auto", "Any language"], ["en", "English"], ["es", "Spanish"], ["hi", "Hindi"],
@@ -1081,11 +1104,16 @@ function renderChannelNumber() {
   const element = $("channelNumber");
   const overlay = $("channelEntryOverlay");
   overlay.hidden = !channelEntryBuffer;
-  overlay.textContent = channelEntryBuffer ? padTwo(channelEntryBuffer) : "";
+  const entry = channelEntryBuffer;
+  overlay.textContent = entry;
   if (channelEntryBuffer) {
-    element.textContent = padTwo(channelEntryBuffer);
+    overlay.setAttribute("data-channel-entry", entry);
+    overlay.setAttribute("aria-label", `Channel ${entry}`);
+    element.textContent = channelEntryBuffer;
     element.setAttribute("data-channel-entry", "true");
   } else {
+    overlay.removeAttribute("data-channel-entry");
+    overlay.removeAttribute("aria-label");
     const channel = state.channels[currentChannel];
     element.textContent = channel ? padTwo(currentChannel + 1) : "--";
     element.removeAttribute("data-channel-entry");
@@ -1738,8 +1766,8 @@ $("channelForm").onsubmit = event => {
   event.preventDefault();
   const name = $("channelName").value.trim();
   const topic = $("channelTopic").value.trim() || name;
-  if (state.channels.length >= 50) {
-    message("Aweyro TV supports up to 50 channels.");
+  if (state.channels.length >= MAX_CHANNELS) {
+    message(`Aweyro TV supports up to ${MAX_CHANNELS} channels.`);
     return;
   }
   if (!name || state.channels.some(channel => channel.name.toLowerCase() === name.toLowerCase())) {

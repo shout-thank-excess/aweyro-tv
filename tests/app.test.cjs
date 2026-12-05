@@ -17,7 +17,12 @@ const defaultNames = [
   "Family & Animated Movies", "Documentaries", "Technology", "Music", "Education", "News",
   "Sports", "Gaming", "Travel", "Food & Cooking", "Science & Nature", "Comedy", "Comedy Shows",
   "History & Culture", "Health & Fitness", "Animals", "Art & Design",
-  "Business & Finance", "DIY & Crafts", "Kids & Family", "Podcasts & Interviews"
+  "Business & Finance", "DIY & Crafts", "Kids & Family", "Podcasts & Interviews",
+  "Horror Movies", "Western Movies", "Short Films", "Anime", "Cartoons", "Live Concerts",
+  "Classical Music", "Jazz & Blues", "Dance", "Stand-Up Comedy", "Cooking Shows",
+  "Home & Garden", "Cars & Motorsports", "Space & Astronomy", "Language Learning",
+  "Philosophy & Ideas", "Architecture", "Fashion & Style", "Personal Development",
+  "Board Games & Tabletop", "Outdoor Adventures", "World Cinema"
 ];
 
 function createApp(savedState, options = {}) {
@@ -184,7 +189,15 @@ test("legacy channels, videos, and play history survive migration", () => {
   assert.equal(state.channels.find(channel => channel.name === "Movies").videos[0].id, "saved-video-1");
   assert.equal(state.playHistory.Movies["saved-video-1"], 1234);
   assert.ok(state.channels.some(channel => channel.name === "Comedy"));
-  assert.equal(state.channels.length, 28);
+  assert.equal(state.channels.length, 50);
+});
+
+test("first launch seeds 50 distinct built-in channels in the established order", () => {
+  const app = createApp({ channels: [], playHistory: {} }, { firstRun: true });
+  const channels = app.state().channels;
+  assert.equal(channels.length, 50);
+  assert.equal(new Set(channels.map(channel => channel.name)).size, 50);
+  assert.deepEqual(Array.from(channels, channel => channel.name), defaultNames);
 });
 
 test("queue guide estimates offsets from video durations and reflects future selection", () => {
@@ -772,7 +785,7 @@ test("TV remote MENU opens the drawer and Up switches channels after it closes",
   }, { Object: legacyObject, userAgent: "Mozilla/5.0 (Linux; Android 7.1.2)" });
   assert.equal(app.document.documentElement.classList.contains("tv-mode"), true);
   assert.equal(app.elements.get("tvMenuDialog").open, true);
-  assert.equal(app.elements.get("tvChannelList").children.length, 30);
+  assert.equal(app.elements.get("tvChannelList").children.length, defaultNames.length + 2);
   assert.equal(app.elements.get("channelLabel").textContent, "First");
   assert.equal(app.elements.get("channelNumber").textContent, "01");
 
@@ -804,8 +817,9 @@ test("regular playback buffers multi-digit channel entry and ignores stale timeo
 
   enter("1");
   const staleTimer = app.timers.at(-1);
-  assert.equal(app.elements.get("channelNumber").textContent, "01");
-  assert.equal(app.elements.get("channelEntryOverlay").textContent, "01");
+  assert.equal(app.elements.get("channelNumber").textContent, "1");
+  assert.equal(app.elements.get("channelEntryOverlay").textContent, "1");
+  assert.equal(app.elements.get("channelEntryOverlay").getAttribute("aria-label"), "Channel 1");
   assert.equal(app.elements.get("channelEntryOverlay").hidden, false);
   assert.equal(app.elements.get("channelNumber").getAttribute("data-channel-entry"), "true");
   enter("2");
@@ -814,6 +828,7 @@ test("regular playback buffers multi-digit channel entry and ignores stale timeo
   assert.equal(currentTimer.delay, 4500);
   assert.equal(app.elements.get("channelNumber").textContent, "12");
   assert.equal(app.elements.get("channelEntryOverlay").textContent, "12");
+  assert.equal(app.elements.get("channelEntryOverlay").getAttribute("aria-label"), "Channel 12");
   assert.equal(app.state().playback.channelId, app.state().channels[0].id);
 
   staleTimer.callback();
@@ -824,7 +839,54 @@ test("regular playback buffers multi-digit channel entry and ignores stale timeo
   assert.equal(app.state().playback.channelId, app.state().channels[11].id);
   assert.equal(app.elements.get("channelNumber").textContent, "12");
   assert.equal(app.elements.get("channelEntryOverlay").hidden, true);
+  assert.equal(app.elements.get("channelEntryOverlay").getAttribute("aria-label"), null);
   assert.equal(app.elements.get("channelNumber").getAttribute("data-channel-entry"), null);
+});
+
+test("zero can lead a channel number and tunes only after the entry timeout", () => {
+  const channels = defaultNames.slice(0, 20).map((name, index) => ({
+    name,
+    videos: [{ id: `video-${String(index).padStart(6, "0")}`, title: name, duration: 60 }]
+  }));
+  const app = createApp({ channels, playHistory: {} }, { native: false });
+  const [handleKeydown] = app.context.window.listeners.keydown;
+  const enter = key => handleKeydown({ type: "keydown", key, preventDefault() {} });
+
+  enter("0");
+  assert.equal(app.elements.get("channelEntryOverlay").textContent, "0");
+  assert.equal(app.elements.get("channelEntryOverlay").getAttribute("aria-label"), "Channel 0");
+  const zeroTimer = app.timers.at(-1);
+  enter("2");
+  assert.equal(zeroTimer.cancelled, true);
+  assert.equal(app.elements.get("channelEntryOverlay").textContent, "02");
+  assert.equal(app.elements.get("channelEntryOverlay").getAttribute("aria-label"), "Channel 02");
+  assert.equal(app.state().playback.channelId, app.state().channels[0].id);
+  app.timers.at(-1).callback();
+  assert.equal(app.state().playback.channelId, app.state().channels[1].id);
+  assert.equal(app.elements.get("channelEntryOverlay").hidden, true);
+});
+
+test("channel entry shows each typed digit before tuning to the completed number", () => {
+  const channels = defaultNames.slice(0, 20).map((name, index) => ({
+    name,
+    videos: [{ id: `video-${String(index).padStart(6, "0")}`, title: name, duration: 60 }]
+  }));
+  const app = createApp({ channels, playHistory: {} }, { native: false });
+  const [handleKeydown] = app.context.window.listeners.keydown;
+  const enter = key => handleKeydown({ type: "keydown", key, preventDefault() {} });
+
+  enter("1");
+  const firstDigitTimer = app.timers.at(-1);
+  assert.equal(app.elements.get("channelEntryOverlay").textContent, "1");
+  assert.equal(app.state().playback.channelId, app.state().channels[0].id);
+  enter("7");
+  assert.equal(firstDigitTimer.cancelled, true);
+  assert.equal(app.elements.get("channelEntryOverlay").textContent, "17");
+  assert.equal(app.elements.get("channelEntryOverlay").getAttribute("aria-label"), "Channel 17");
+  assert.equal(app.state().playback.channelId, app.state().channels[0].id);
+  app.timers.at(-1).callback();
+  assert.equal(app.state().playback.channelId, app.state().channels[16].id);
+  assert.equal(app.elements.get("channelEntryOverlay").hidden, true);
 });
 
 test("repeated digit keydown does not corrupt a pending channel entry", () => {
@@ -845,7 +907,7 @@ test("repeated digit keydown does not corrupt a pending channel entry", () => {
   assert.equal(timer.delay, 4500);
   enter("2", true);
   assert.equal(app.timers.at(-1), timer);
-  assert.equal(app.elements.get("channelNumber").textContent, "02");
+  assert.equal(app.elements.get("channelNumber").textContent, "2");
   timer.callback();
   assert.equal(app.state().playback.channelId, app.state().channels[1].id);
 });
@@ -904,8 +966,8 @@ test("native fullscreen digit events work independently of WebView focus", () =>
   app.elements.get("tvMenuDialog").close();
   const [handleDigit] = app.context.window.listeners["tv-digit"];
   handleDigit({ type: "tv-digit", detail: { digit: "2" }, preventDefault() {} });
-  assert.equal(app.elements.get("channelNumber").textContent, "02");
-  assert.equal(app.elements.get("channelEntryOverlay").textContent, "02");
+  assert.equal(app.elements.get("channelNumber").textContent, "2");
+  assert.equal(app.elements.get("channelEntryOverlay").textContent, "2");
   assert.equal(app.state().playback.channelId, app.state().channels[0].id);
   app.timers.find(timer => timer.delay === 4500).callback();
   assert.equal(app.state().playback.channelId, app.state().channels[1].id);
@@ -938,7 +1000,8 @@ test("current channel remains selected while a separate focus ring moves", () =>
   assert.match(styleSource, /\.tv-channel-option\.active,.tv-channel-option\[aria-current=true\]\{border:2px solid #fff;background:var\(--accent\);color:var\(--accent-text\)/);
   assert.match(styleSource, /\.channel\.active,.channel\[aria-current=true\]\{border:2px solid #fff;background:var\(--accent\);color:var\(--accent-text\)/);
   assert.match(styleSource, /select option:checked\{background:var\(--accent\);color:var\(--accent-text\)\}/);
-  assert.match(styleSource, /\.channel-entry-overlay\{[^}]*font-size:clamp\(4rem/);
+  assert.match(styleSource, /\.channel-entry-overlay\{[^}]*top:24px;right:24px/);
+  assert.match(styleSource, /\.channel-entry-overlay::before\{content:"CH " attr\(data-channel-entry\)/);
 
   const app = createApp({
     channels: [
@@ -959,6 +1022,7 @@ test("current channel remains selected while a separate focus ring moves", () =>
 
 test("Settings About reads app version metadata and opens repository and policy externally", async () => {
   assert.equal(appConfig.version, "2.6.0");
+  assert.equal(appConfig.bundle.android.versionCode, 2006001);
   assert.match(androidBuildConfig, /versionName = tauriProperties\.getProperty\("tauri\.android\.versionName", "1\.0"\)$/m);
   const openedUrls = [];
   const app = createApp({
