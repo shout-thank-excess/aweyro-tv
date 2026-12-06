@@ -3,7 +3,7 @@
 .topbar,main,footer{width:min(1100px,calc(100% - 32px));margin:auto}.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
 .brand{font-weight:900;letter-spacing:.08em;font-size:1.25rem}.brand b{color:var(--accent)}.tag,small{color:var(--muted);font-size:.7rem;letter-spacing:.13em}.tag{margin-left:14px}
 main{padding:28px 0 50px}.player-panel,.library,.tools{background:#171d28eF;border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:20px;box-shadow:0 16px 50px #0003}
-.screen-wrap{position:relative;aspect-ratio:16/9;background:#05070b;border-radius:13px;overflow:hidden}#player{position:absolute;top:0;right:0;bottom:0;left:0}#player iframe{width:100%;height:100%;border:0}.empty-state{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;align-content:center;justify-items:center;text-align:center;background:linear-gradient(135deg,#1a263a,#090d15)}.empty-state h1{margin:10px 0 0;font-size:clamp(1.4rem,4vw,2.4rem)}.empty-state p,.muted,.hint{color:var(--muted)}.signal{width:58px;height:58px;border:1px solid #ffffff44;border-radius:50%;display:grid;place-items:center;color:var(--accent);font-size:1.4rem}
+.screen-wrap{position:relative;aspect-ratio:16/9;background:#05070b;border-radius:13px;overflow:hidden}#player{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}#player iframe{width:100%;height:100%;border:0}.empty-state{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;align-content:center;justify-items:center;text-align:center;background:linear-gradient(135deg,#1a263a,#090d15)}.empty-state h1{margin:10px 0 0;font-size:clamp(1.4rem,4vw,2.4rem)}.empty-state p,.muted,.hint{color:var(--muted)}.signal{width:58px;height:58px;border:1px solid #ffffff44;border-radius:50%;display:grid;place-items:center;color:var(--accent);font-size:1.4rem}
 .now-playing{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:17px 2px 0}.now-playing h2{font-size:1.15rem;margin:3px 0}.now-playing p{color:var(--muted);margin:0}.channel-controls{display:flex;align-items:center;gap:12px;text-align:center}.channel-controls strong{font-size:1.3rem}.channel-controls button{width:42px;height:42px;border-radius:50%;font-size:1rem}
 .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.section-head h2{margin:2px 0 0;font-size:1.4rem}
 button,input,select{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px 14px;background:var(--panel2);color:var(--text)}button{cursor:pointer}button:hover{filter:brightness(1.15)}.primary{background:var(--accent);color:var(--accent-text);border-color:transparent;font-weight:700}.quiet{background:transparent}
@@ -103,6 +103,7 @@ html.tv-mode,html.tv-mode body{width:100%;height:100%;overflow:hidden}
 .tv-mode .channel-controls>div{min-width:94px;text-align:left}
 .tv-mode .channel-controls>div small{display:block;font-size:.66rem;letter-spacing:.15em}
 .tv-mode .channel-controls strong{font-size:1.35rem}
+.channel-controls strong[data-channel-entry="true"]{color:var(--accent)}
 .tv-mode .channel-controls button,.tv-mode .channel-controls .primary{min-width:52px;min-height:52px;border:1px solid #8295b0;border-radius:50%;background:#2b384b;color:#f3f6fc;font-size:1.1rem}
 .tv-mode .channel-controls .primary{border-radius:10px;background:var(--accent);color:var(--accent-text)}
 .tv-mode .channel-help{margin-top:12px;padding-right:4px;color:#cad3df;font-size:.72rem;letter-spacing:.04em}
@@ -111,10 +112,6 @@ html.tv-mode,html.tv-mode body{width:100%;height:100%;overflow:hidden}
 .tv-mode.tv-menu-open .notice,.tv-mode.tv-menu-open .discovery-progress{left:calc(28.5vw + 24px)}
 .tv-mode .notice:empty{display:none}
 .tv-mode .discovery-progress{bottom:220px}
-.channel-tune-indicator{position:absolute;top:50%;right:7vw;z-index:4;display:flex;min-width:132px;flex-direction:column;align-items:center;padding:16px 22px;border:1px solid rgba(255,255,255,.27);border-radius:16px;background:rgba(16,25,35,.91);box-shadow:0 12px 32px rgba(0,0,0,.47);transform:translateY(-50%);pointer-events:none}
-.channel-tune-indicator[hidden]{display:none}
-.channel-tune-indicator small{color:#c3cede;font-size:.72rem;font-weight:700;letter-spacing:.16em}
-.channel-tune-indicator strong{color:#f5f7fc;font-size:3.2rem;line-height:1.15;font-variant-numeric:tabular-nums}
 .tv-mode .tv-menu-button{position:absolute;top:20px;right:20px;z-index:3;display:block;width:56px;height:56px;padding:0;border:1px solid #ffffff40;border-radius:50%;background:#10131bcc;font-size:1.5rem}
 .tv-mode.tv-menu-open .tv-menu-button{display:none}
 .tv-mode dialog:not([open]){display:none}

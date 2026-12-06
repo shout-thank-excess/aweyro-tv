@@ -360,6 +360,39 @@ test("channels stop when switched away and resume at the elapsed live-TV positio
   assert.equal(state.channels.find(channel => channel.name === "Third").livePositionSeconds, 10);
 });
 
+test("returning after a queue boundary resumes the video selected by elapsed channel time", async () => {
+  const clock = { now: Date.now() };
+  const app = createApp({
+    channels: [
+      { name: "First", videos: [
+        { id: "video-000001", title: "First A", duration: 60 },
+        { id: "video-000002", title: "First B", duration: 90 },
+        { id: "video-000003", title: "First C", duration: 120 }
+      ] },
+      { name: "Second", videos: [{ id: "video-000004", title: "Second A", duration: 90 }] }
+    ],
+    playHistory: {}
+  }, { clock, random: () => 0 });
+  const first = app.state().channels.findIndex(channel => channel.name === "First");
+  const second = app.state().channels.findIndex(channel => channel.name === "Second");
+  app.context.playAt(first, 0);
+  const player = app.playerInstances[0];
+  player.events.onReady();
+  player.currentTime = 50;
+  player.duration = 60;
+  await app.context.changeChannel(second - first);
+
+  clock.now += 35_000;
+  player.currentTime = 35;
+  player.duration = 90;
+  await app.context.changeChannel(first - second);
+
+  assert.deepEqual(JSON.parse(JSON.stringify(player.loaded.at(-1))), {
+    videoId: "video-000002",
+    startSeconds: 25
+  });
+});
+
 test("initial playback randomly chooses a video and a duration third; later videos start at zero", () => {
   const videos = Array.from({ length: 10 }, (_, index) => ({
     id: `video-${String(index).padStart(6, "0")}`,
@@ -817,24 +850,21 @@ test("regular playback buffers multi-digit channel entry and ignores stale timeo
 
   enter("1");
   const staleTimer = app.timers.at(-1);
-  assert.equal(app.elements.get("channelTuneNumber").textContent, "1");
-  assert.equal(app.elements.get("channelTuneIndicator").hidden, false);
+  assert.equal(app.elements.get("channelNumber").textContent, "01");
+  assert.equal(app.elements.get("channelNumber").getAttribute("data-channel-entry"), "true");
   enter("2");
   const currentTimer = app.timers.at(-1);
   assert.equal(staleTimer.cancelled, true);
   assert.equal(currentTimer.delay, 2000);
-  assert.equal(app.elements.get("channelTuneNumber").textContent, "12");
-  assert.equal(app.elements.get("channelNumber").textContent, "01");
+  assert.equal(app.elements.get("channelNumber").textContent, "12");
   assert.equal(app.state().playback.channelId, app.state().channels[0].id);
 
   staleTimer.callback();
   assert.equal(app.state().playback.channelId, app.state().channels[0].id);
-  assert.equal(app.elements.get("channelTuneNumber").textContent, "12");
+  assert.equal(app.elements.get("channelNumber").textContent, "12");
   currentTimer.callback();
   assert.equal(app.state().playback.channelId, app.state().channels[11].id);
   assert.equal(app.elements.get("channelNumber").textContent, "12");
-  assert.equal(app.elements.get("channelTuneIndicator").hidden, true);
-  assert.equal(app.elements.get("channelTuneNumber").textContent, "");
   assert.equal(app.elements.get("channelNumber").getAttribute("data-channel-entry"), null);
 });
 
@@ -848,11 +878,11 @@ test("zero can lead a channel number and tunes only after the entry timeout", ()
   const enter = key => handleKeydown({ type: "keydown", key, preventDefault() {} });
 
   enter("0");
-  assert.equal(app.elements.get("channelTuneNumber").textContent, "0");
+  assert.equal(app.elements.get("channelNumber").textContent, "00");
   const zeroTimer = app.timers.at(-1);
   enter("2");
   assert.equal(zeroTimer.cancelled, true);
-  assert.equal(app.elements.get("channelTuneNumber").textContent, "02");
+  assert.equal(app.elements.get("channelNumber").textContent, "02");
   assert.equal(app.state().playback.channelId, app.state().channels[0].id);
   assert.equal(app.timers.at(-1).delay, 2000);
   app.timers.at(-1).callback();
@@ -870,11 +900,11 @@ test("channel entry shows each typed digit before tuning to the completed number
 
   enter("1");
   const firstDigitTimer = app.timers.at(-1);
-  assert.equal(app.elements.get("channelTuneNumber").textContent, "1");
+  assert.equal(app.elements.get("channelNumber").textContent, "01");
   assert.equal(app.state().playback.channelId, app.state().channels[0].id);
   enter("7");
   assert.equal(firstDigitTimer.cancelled, true);
-  assert.equal(app.elements.get("channelTuneNumber").textContent, "17");
+  assert.equal(app.elements.get("channelNumber").textContent, "17");
   assert.equal(app.state().playback.channelId, app.state().channels[0].id);
   assert.equal(app.timers.at(-1).delay, 2000);
   app.timers.at(-1).callback();
@@ -899,7 +929,7 @@ test("repeated digit keydown does not corrupt a pending channel entry", () => {
   assert.equal(timer.delay, 2000);
   enter("2", true);
   assert.equal(app.timers.at(-1), timer);
-  assert.equal(app.elements.get("channelTuneNumber").textContent, "2");
+  assert.equal(app.elements.get("channelNumber").textContent, "02");
   timer.callback();
   assert.equal(app.state().playback.channelId, app.state().channels[1].id);
   assert.equal(app.elements.get("channelNumber").textContent, "02");
@@ -942,11 +972,11 @@ test("channel entry ignores text-field digits and restores the current number fo
   assert.equal(app.timers.length, 0);
   enter("9");
   enter("9");
-  assert.equal(app.elements.get("channelTuneNumber").textContent, "99");
+  assert.equal(app.elements.get("channelNumber").textContent, "99");
   app.timers.at(-1).callback();
   assert.equal(app.state().playback.channelId, app.state().channels[0].id);
   assert.equal(app.elements.get("channelNumber").textContent, "01");
-  assert.equal(app.elements.get("channelTuneIndicator").hidden, true);
+  assert.equal(app.elements.get("channelNumber").getAttribute("data-channel-entry"), null);
 });
 
 test("native fullscreen digit events work independently of WebView focus", () => {
@@ -960,12 +990,53 @@ test("native fullscreen digit events work independently of WebView focus", () =>
   app.elements.get("tvMenuDialog").close();
   const [handleDigit] = app.context.window.listeners["tv-digit"];
   handleDigit({ type: "tv-digit", detail: { digit: "2" }, preventDefault() {} });
-  assert.equal(app.elements.get("channelTuneNumber").textContent, "2");
+  assert.equal(app.elements.get("channelNumber").textContent, "02");
   assert.equal(app.state().playback.channelId, app.state().channels[0].id);
-  assert.equal(app.elements.get("channelNumber").textContent, "01");
+  assert.equal(app.elements.get("channelNumber").textContent, "02");
   app.timers.find(timer => timer.delay === 2000).callback();
   assert.equal(app.state().playback.channelId, app.state().channels[1].id);
   assert.equal(app.elements.get("channelNumber").textContent, "02");
+});
+
+test("playback has no interactive YouTube controls", () => {
+  const app = createApp({
+    channels: [{ name: "First", videos: [{ id: "abcdefghijk", title: "First", duration: 60 }] }],
+    playHistory: {}
+  });
+  app.context.playAt(0, 0);
+  const playerVars = app.playerInstances[0].options.playerVars;
+  assert.equal(playerVars.controls, 0);
+  assert.equal(playerVars.disablekb, 1);
+  assert.match(styleSource, /#player\{[^}]*pointer-events:none/);
+});
+
+test("transport remote keys cannot pause or skip while menu and D-pad navigation work", () => {
+  const app = createApp({
+    channels: defaultNames.slice(0, 2).map((name, index) => ({
+      name,
+      videos: [{ id: `video-${String(index).padStart(6, "0")}`, title: name, duration: 60 }]
+    })),
+    playHistory: {}
+  }, { userAgent: "Mozilla/5.0 (Linux; Android 7.1.2)" });
+  const [handleKeydown] = app.context.window.listeners.keydown;
+  for (const key of ["MediaPlay", "MediaPause", "MediaPlayPause", "MediaStop", "MediaNextTrack", "MediaPreviousTrack", "FastForward", "Rewind"]) {
+    let prevented = false;
+    let stopped = false;
+    handleKeydown({
+      key,
+      preventDefault() { prevented = true; },
+      stopPropagation() { stopped = true; }
+    });
+    assert.equal(prevented, true, `${key} should be consumed`);
+    assert.equal(stopped, true, `${key} should not reach the embedded player`);
+  }
+  assert.equal(app.state().playback.channelId, app.state().channels[0].id);
+
+  app.elements.get("tvMenuDialog").close();
+  app.context.window.listeners["tv-dpad"][0]({ detail: { direction: "up" } });
+  assert.equal(app.state().playback.channelId, app.state().channels[1].id);
+  app.context.window.listeners["tv-menu"][0]({ type: "tv-menu", preventDefault() {} });
+  assert.equal(app.elements.get("tvMenuDialog").open, true);
 });
 
 test("TV playback controls hide after 5.5 seconds and remote input reveals them", () => {
@@ -995,10 +1066,8 @@ test("current channel remains selected while a separate focus ring moves", () =>
   assert.match(styleSource, /\.tv-channel-option\.active,.tv-channel-option\[aria-current=true\]\{border:2px solid #fff;background:var\(--accent\);color:var\(--accent-text\)/);
   assert.match(styleSource, /\.channel\.active,.channel\[aria-current=true\]\{border:2px solid #fff;background:var\(--accent\);color:var\(--accent-text\)/);
   assert.match(styleSource, /select option:checked\{background:var\(--accent\);color:var\(--accent-text\)\}/);
-  assert.match(htmlSource, /id="channelTuneIndicator" class="channel-tune-indicator"/);
-  assert.match(htmlSource, /id="channelTuneNumber"/);
-  assert.match(styleSource, /\.channel-tune-indicator\{[^}]*top:50%;right:7vw/);
-  assert.match(styleSource, /\.channel-tune-indicator strong\{[^}]*font-size:3\.2rem/);
+  assert.match(htmlSource, /id="channelNumber" aria-live="polite"/);
+  assert.match(styleSource, /\.channel-controls strong\[data-channel-entry="true"\]\{color:var\(--accent\)\}/);
 
   const app = createApp({
     channels: [
@@ -1007,7 +1076,15 @@ test("current channel remains selected while a separate focus ring moves", () =>
     ],
     playHistory: {}
   });
+  const firstCard = app.elements.get("channels").children[0];
+  const firstMenuOption = app.elements.get("tvChannelList").children[0];
   app.context.playAt(1, 0);
+  assert.equal(app.elements.get("channels").children[0], firstCard);
+  assert.equal(firstCard.getAttribute("aria-current"), "false");
+  assert.equal(app.elements.get("channels").children[1].getAttribute("aria-current"), "true");
+  assert.equal(app.elements.get("tvChannelList").children[0], firstMenuOption);
+  assert.equal(firstMenuOption.getAttribute("aria-current"), "false");
+  assert.equal(app.elements.get("tvChannelList").children[1].getAttribute("aria-current"), "true");
   app.context.renderChannels();
   const cards = app.elements.get("channels").children;
   const menuOptions = app.elements.get("tvChannelList").children;
@@ -1018,8 +1095,8 @@ test("current channel remains selected while a separate focus ring moves", () =>
 });
 
 test("Settings About reads app version metadata and opens repository and policy externally", async () => {
-  assert.equal(appConfig.version, "2.6.1");
-  assert.equal(appConfig.bundle.android.versionCode, 2006002);
+  assert.equal(appConfig.version, "2.6.2");
+  assert.equal(appConfig.bundle.android.versionCode, 2006003);
   assert.match(androidBuildConfig, /versionName = tauriProperties\.getProperty\("tauri\.android\.versionName", "1\.0"\)$/m);
   const openedUrls = [];
   const app = createApp({

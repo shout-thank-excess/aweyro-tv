@@ -24,4 +24,24 @@ class MainActivityKeyEventTest {
     assertFalse(MainActivity.isInitialMenuPress(KeyEvent.ACTION_DOWN, 1))
     assertFalse(MainActivity.isInitialMenuPress(KeyEvent.ACTION_UP, 0))
   }
+
+  @Test
+  fun identifiesPlaybackTransportKeysWithoutBlockingDpadNavigation() {
+    val transportKeys = listOf(
+      KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+      KeyEvent.KEYCODE_MEDIA_STOP,
+      KeyEvent.KEYCODE_MEDIA_NEXT,
+      KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+      KeyEvent.KEYCODE_MEDIA_REWIND,
+      KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
+      KeyEvent.KEYCODE_MEDIA_PLAY,
+      KeyEvent.KEYCODE_MEDIA_PAUSE,
+      KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD,
+      KeyEvent.KEYCODE_MEDIA_SKIP_BACKWARD
+    )
+    transportKeys.forEach { assertTrue(MainActivity.isPlaybackTransportKey(it)) }
+    assertFalse(MainActivity.isPlaybackTransportKey(KeyEvent.KEYCODE_DPAD_UP))
+    assertFalse(MainActivity.isPlaybackTransportKey(KeyEvent.KEYCODE_MENU))
+    assertFalse(MainActivity.isPlaybackTransportKey(KeyEvent.KEYCODE_DPAD_CENTER))
+  }
 }

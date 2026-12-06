@@ -1,4 +1,4 @@
-/* Aweyro TV 2.6.1 — local-first TV surfer with bounded batch discovery. */
+/* Aweyro TV 2.6.2 — local-first TV surfer with bounded batch discovery. */
 const STORE = "my-tv-2.0-state";
 const DISCOVERY_BATCH_SIZE = 10;
 const DAILY_NEW_VIDEO_LIMIT = 50;
@@ -6,6 +6,12 @@ const MAX_CHANNELS = 100;
 const DAILY_SEARCH_ATTEMPT_LIMIT = 5;
 const TV_OVERLAY_IDLE_MS = 5500;
 const CHANNEL_ENTRY_DELAY_MS = 2000;
+const PLAYBACK_TRANSPORT_KEYS = new Set([
+  "MediaPlay", "MediaPause", "MediaPlayPause", "MediaStop",
+  "MediaNextTrack", "MediaPreviousTrack", "MediaFastForward", "MediaRewind",
+  "MediaTrackNext", "MediaTrackPrevious", "FastForward", "Rewind"
+]);
+const PLAYBACK_TRANSPORT_KEY_CODES = new Set([32, 85, 86, 87, 88, 89, 90, 126, 127, 272, 273]);
 const DEFAULT_CHANNELS = [
   { name: "Movies", topic: "full movies official films", searchTopics: ["full-length feature films", "complete full movie official film", "independent feature-length movie"] },
   { name: "Classic Movies", topic: "classic full-length films public domain", searchTopics: ["classic feature film full movie official", "public domain classic movie full length", "restored classic cinema full film"] },
@@ -408,16 +414,18 @@ function localDateKey() {
   return `${date.getFullYear()}-${padTwo(date.getMonth() + 1)}-${padTwo(date.getDate())}`;
 }
 
-function save() {
+function save({ shouldRender = true } = {}) {
   try {
     localStorage.setItem(STORE, JSON.stringify(state));
   } catch (error) {
     message(`Could not save settings on this device: ${error.message || error}`);
     return false;
   }
-  document.documentElement.setAttribute("data-theme", state.preferences.theme);
-  applyUiLanguage();
-  render();
+  if (shouldRender) {
+    document.documentElement.setAttribute("data-theme", state.preferences.theme);
+    applyUiLanguage();
+    render();
+  }
   return true;
 }
 
@@ -520,7 +528,13 @@ function ensurePlayer(id, startSeconds = 0) {
     width: "100%",
     height: "100%",
     videoId: id,
-    playerVars: { playsinline: 1, rel: 0, start: Math.floor(startSeconds) },
+    playerVars: {
+      playsinline: 1,
+      rel: 0,
+      controls: 0,
+      disablekb: 1,
+      start: Math.floor(startSeconds)
+    },
     events: {
       onReady: () => {
         playerReady = true;
@@ -570,7 +584,7 @@ function randomInitialStart(channel, videoIndex) {
   return Math.floor(duration * third / 3);
 }
 
-function leaveCurrentChannel() {
+function leaveCurrentChannel({ persist = true } = {}) {
   const channel = state.channels[currentChannel];
   if (!channel || !player || !playerReady || channel.id !== state.playback.channelId) return;
   const video = channelVideos(channel)[currentVideo];
@@ -586,7 +600,7 @@ function leaveCurrentChannel() {
   channel.liveVideoId = video.id;
   channel.offAirAt = Date.now();
   player.stopVideo?.();
-  save();
+  if (persist) save({ shouldRender: false });
 }
 
 function resumeChannelPosition(channel) {
@@ -659,7 +673,7 @@ function resumeChannelPosition(channel) {
 function playAt(channelIndex, videoIndex = null, { randomizeInitial = false } = {}) {
   clearChannelEntry();
   const channel = state.channels[channelIndex];
-  if (channelIndex !== currentChannel) leaveCurrentChannel();
+  if (channelIndex !== currentChannel) leaveCurrentChannel({ persist: false });
   if (!channel || !channelVideos(channel).length) {
     setPlaybackNotice("This channel is waiting for videos. Automatic discovery will try to fill it.");
     if (channel) {
@@ -670,7 +684,8 @@ function playAt(channelIndex, videoIndex = null, { randomizeInitial = false } = 
       waitingForRefillChannelId = channel.id;
       renderPlaybackMetadata();
       renderChannelNumber();
-      save();
+      updateCurrentChannelSelection();
+      save({ shouldRender: false });
       void startDiscovery({ automatic: true, channelIds: [channel.id], refill: true });
     }
     return;
@@ -703,7 +718,8 @@ function playAt(channelIndex, videoIndex = null, { randomizeInitial = false } = 
   renderPlaybackMetadata();
   renderChannelNumber();
   $("resumeBtn").hidden = true;
-  save();
+  updateCurrentChannelSelection();
+  save({ shouldRender: false });
   ensurePlayer(video.id, startSeconds);
 }
 
@@ -1102,15 +1118,13 @@ function handleTvDpad(direction) {
 
 function renderChannelNumber() {
   const element = $("channelNumber");
-  const indicator = $("channelTuneIndicator");
-  const enteredNumber = $("channelTuneNumber");
-  indicator.hidden = !channelEntryBuffer;
-  enteredNumber.textContent = channelEntryBuffer;
   if (channelEntryBuffer) {
-    element.removeAttribute("data-channel-entry");
+    element.textContent = padTwo(channelEntryBuffer);
+    element.setAttribute("data-channel-entry", "true");
   } else {
     const channel = state.channels[currentChannel];
     element.textContent = channel ? padTwo(currentChannel + 1) : "--";
+    element.removeAttribute("data-channel-entry");
   }
 }
 
@@ -1163,6 +1177,12 @@ function isEditableTarget(target) {
 }
 
 function handleTvRemoteKey(event) {
+  if (PLAYBACK_TRANSPORT_KEYS.has(event.key) || PLAYBACK_TRANSPORT_KEY_CODES.has(Number(event.keyCode))) {
+    event.preventDefault?.();
+    event.stopPropagation?.();
+    event.stopImmediatePropagation?.();
+    return;
+  }
   const digit = channelDigitFromEvent(event);
   if (digit !== null) {
     if (event.repeat || event.ctrlKey || event.altKey || event.metaKey
@@ -1237,6 +1257,24 @@ function renderChannels() {
     target.append(option);
   });
   if (selected && Number(selected) < state.channels.length) target.value = selected;
+}
+
+function updateCurrentChannelSelection() {
+  const cards = $("channels").children;
+  for (let index = 0; index < cards.length; index += 1) {
+    const current = index === currentChannel;
+    cards[index].className = `channel${current ? " active" : ""}`;
+    cards[index].setAttribute("aria-current", String(current));
+  }
+  const options = $("tvChannelList").children;
+  for (let index = 0; index < options.length; index += 1) {
+    const current = index === currentChannel;
+    options[index].className = `tv-channel-option${current ? " active" : ""}`;
+    options[index].setAttribute("aria-current", String(current));
+    if (options[index].children[1]) {
+      options[index].children[1].textContent = current ? translate("playing") : "";
+    }
+  }
 }
 
 function render() {

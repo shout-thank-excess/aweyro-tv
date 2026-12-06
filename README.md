@@ -45,7 +45,7 @@ Remember flipping through channels on a set-top box? Aweyro TV brings that feeli
 
 | Platform | Package | Requirements | Notes |
 | --- | --- | --- | --- |
-| 📺 Android TV / TV boxes | Universal APK | Android 7.0 (API 24), ARMv7, ARM64 or x86_64 | **MENU** opens options. **Up/Down** changes channel during playback. |
+| 📺 Android TV / TV boxes | ABI-specific APKs | Android 7.0 (API 24), ARMv7, ARM64, x86 or x86_64 | Choose the APK matching your device. **MENU** opens options; **Up/Down** changes channel during playback. |
 | 🐧 Linux desktop | x86_64 AppImage | GTK 3 and WebKitGTK 4.1 | Built on CachyOS. Other distros may need these runtime packages. |
 
 > ⚠️ **Testing status:** Android 7 behavior has been checked in an Android TV emulator. Physical TV and Linux desktop UI testing have not been performed.
@@ -56,8 +56,9 @@ Remember flipping through channels on a set-top box? Aweyro TV brings that feeli
 
 ### 📺 Android TV
 1. Download the APK from the [Releases page](https://github.com/shout-thank-excess/aweyro-tv/releases).
-2. Install it on your TV or TV box.
-3. Follow the first-run setup, then start watching.
+2. Choose the APK matching your device architecture (ARM64 for most newer TVs, ARMv7 for older 32-bit ARM devices, or x86/x86_64 for Intel devices).
+3. Install it on your TV or TV box.
+4. Follow the first-run setup, then start watching.
 
 ### 🐧 Linux (AppImage)
 Download the AppImage from [Releases](https://github.com/shout-thank-excess/aweyro-tv/releases). If it won't start, install the GTK 3 and WebKitGTK 4.1 runtime packages.
@@ -99,7 +100,7 @@ These are captures of the running app in the Android TV emulator, not photos of 
 | Open channel list, guide and settings | **MENU** (or the on-screen menu button) |
 | Next / previous channel while watching | **Up / Down** |
 | Move selection while the menu is open | **Up / Down** |
-| Enter a channel number | Press number keys; the entered number appears in the channel panel near the center-right, then playback switches 2 seconds after the last digit |
+| Enter a channel number | Press number keys; the channel number updates inline in the playback controls, then playback switches 2 seconds after the last digit |
 
 The app opens in an immersive full-screen layout. Titles and controls hide after 5.5 seconds of playback and return when you press a key or touch the screen.
 
@@ -119,6 +120,8 @@ The guide opens as an overlay. It shows the current and upcoming videos with est
 - Later videos start at 0:00 and play through the queue once before discovery refills it.
 - Only **one shared YouTube player** runs. Other channels don't play or download in the background.
 - Each channel saves its video position and off-air time. When you return, it **catches up** by the elapsed time. This is approximate when a video's duration is unknown.
+- Pause, seek and skip controls are disabled. Touches/clicks on the video and remote media-transport keys do not pause or skip; use the remote for channel switching and menus.
+- Channel switching reuses one YouTube player and updates channel selection without rebuilding the channel lists.
 - If YouTube blocks autoplay, press **Play**. Videos that fail to embed are skipped where possible.
 
 ### 🌍 Language
@@ -179,17 +182,17 @@ Each device keeps its own discovery database and browser history. There is no ac
 **Prerequisites:**
 - Node.js
 - JDK 17 or newer
-- Rust with the `aarch64-linux-android`, `armv7-linux-androideabi` and `x86_64-linux-android` targets
+- Rust with the `aarch64-linux-android`, `armv7-linux-androideabi`, `i686-linux-android` and `x86_64-linux-android` targets
 - Android SDK platform 36 with its NDK
 
 **Build** from the project root:
 
 ```bash
 npm ci
-npm run tauri -- android build --target aarch64 armv7 x86_64 --apk --ci
+npm run tauri -- android build --target aarch64 armv7 i686 x86_64 --apk --ci --split-per-abi
 ```
 
-The universal APK is written to `src-tauri/gen/android/app/build/outputs/apk/universal/release/`.
+The signed ABI-specific APKs are written to `src-tauri/gen/android/app/build/outputs/apk/`. Each contains only the native library for its target architecture.
 Android release builds require a configured keystore and fail instead of silently producing an unsigned APK.
 
 To configure Android release signing locally, create `src-tauri/gen/android/keystore.properties` (ignored by Git) with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`. The Gradle release build uses this signing configuration automatically. Do not commit the properties file or keystore.

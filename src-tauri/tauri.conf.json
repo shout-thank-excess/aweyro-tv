@@ -1,7 +1,7 @@
 {
   "$schema": "../../../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Aweyro TV",
-  "version": "2.6.1",
+  "version": "2.6.2",
   "identifier": "com.mytv.app",
   "build": {
     "frontendDist": "../dist",
@@ -35,7 +35,7 @@
       "icons/icon.ico"
     ],
     "android": {
-      "versionCode": 2006002,
+      "versionCode": 2006003,
       "autoIncrementVersionCode": false,
       "debugApplicationIdSuffix": ".debug"
     }

@@ -1,0 +1,7 @@
+Aweyro TV 2.6.2:
+
+* Restores the v2.5.1 inline channel-number display, 2-second tune delay, and zero/numpad input.
+* Advances each channel's timeline while you watch other channels, including across known queue durations.
+* Disables embedded playback controls, click/tap input, and remote media transport keys; D-pad, MENU, and channel switching remain available.
+* Reduces channel-switch overhead by avoiding full list rebuild and duplicate state saves.
+* Provides signed APKs for ARMv7, ARM64, x86, and x86_64.

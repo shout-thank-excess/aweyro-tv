@@ -21,6 +21,9 @@ class MainActivity : TauriActivity() {
   }
 
   override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+    if (isPlaybackTransportKey(event.keyCode)) {
+      return true
+    }
     if (event.keyCode == KeyEvent.KEYCODE_MENU) {
       if (isInitialMenuPress(event.action, event.repeatCount)) {
         appWebView?.evaluateJavascript("window.dispatchEvent(new Event('tv-menu'))", null)
@@ -62,6 +65,20 @@ class MainActivity : TauriActivity() {
 
     internal fun isInitialMenuPress(action: Int, repeatCount: Int): Boolean =
       action == KeyEvent.ACTION_DOWN && repeatCount == 0
+
+    internal fun isPlaybackTransportKey(keyCode: Int): Boolean = when (keyCode) {
+      KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+      KeyEvent.KEYCODE_MEDIA_STOP,
+      KeyEvent.KEYCODE_MEDIA_NEXT,
+      KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+      KeyEvent.KEYCODE_MEDIA_REWIND,
+      KeyEvent.KEYCODE_MEDIA_FAST_FORWARD,
+      KeyEvent.KEYCODE_MEDIA_PLAY,
+      KeyEvent.KEYCODE_MEDIA_PAUSE,
+      KeyEvent.KEYCODE_MEDIA_SKIP_FORWARD,
+      KeyEvent.KEYCODE_MEDIA_SKIP_BACKWARD -> true
+      else -> false
+    }
   }
 
   override fun onWindowFocusChanged(hasFocus: Boolean) {
