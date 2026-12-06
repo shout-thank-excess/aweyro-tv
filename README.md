@@ -45,7 +45,7 @@ Remember flipping through channels on a set-top box? Aweyro TV brings that feeli
 
 | Platform | Package | Requirements | Notes |
 | --- | --- | --- | --- |
-| 📺 Android TV / TV boxes | ABI-specific APKs | Android 7.0 (API 24), ARMv7, ARM64, x86 or x86_64 | Choose the APK matching your device. **MENU** opens options; **Up/Down** changes channel during playback. |
+| 📺 Android TV / TV boxes | Universal or ABI-specific APK | Android 7.0 (API 24), ARMv7, ARM64, x86 or x86_64 | Use the universal APK for any supported device, or choose a smaller ABI-specific APK. **MENU** opens options; **Up/Down** changes channel during playback. |
 | 🐧 Linux desktop | x86_64 AppImage | GTK 3 and WebKitGTK 4.1 | Built on CachyOS. Other distros may need these runtime packages. |
 
 > ⚠️ **Testing status:** Android 7 behavior has been checked in an Android TV emulator. Physical TV and Linux desktop UI testing have not been performed.
@@ -192,7 +192,7 @@ npm ci
 npm run tauri -- android build --target aarch64 armv7 i686 x86_64 --apk --ci --split-per-abi
 ```
 
-The signed ABI-specific APKs are written to `src-tauri/gen/android/app/build/outputs/apk/`. Each contains only the native library for its target architecture.
+The signed ABI-specific APKs are written to `src-tauri/gen/android/app/build/outputs/apk/`. Each contains only the native library for its target architecture. Omit `--split-per-abi` to build one universal APK for all four supported architectures.
 Android release builds require a configured keystore and fail instead of silently producing an unsigned APK.
 
 To configure Android release signing locally, create `src-tauri/gen/android/keystore.properties` (ignored by Git) with `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`. The Gradle release build uses this signing configuration automatically. Do not commit the properties file or keystore.
