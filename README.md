@@ -6,7 +6,7 @@
 
 Turn 🎬 YouTube search results into numbered, customizable channels with a simple TV guide.
 
-[⬇️ Downloads](https://github.com/shout-thank-excess/aweyro-tv/releases) · [💻 Source code](https://github.com/shout-thank-excess/aweyro-tv) · [📜 Dependency notices](THIRD_PARTY_NOTICES.md)
+[🌐 Website](https://jimmy10017.github.io/aweyro-tv-website/) · [⬇️ Downloads](https://github.com/shout-thank-excess/aweyro-tv/releases) · [💻 Source code](https://github.com/shout-thank-excess/aweyro-tv) · [📜 Dependency notices](THIRD_PARTY_NOTICES.md)
 
 ![License](https://img.shields.io/badge/license-GPL--3.0--or--later-blue) ![Android](https://img.shields.io/badge/Android%20TV-7.0%2B-green) ![Linux](https://img.shields.io/badge/Linux-AppImage-orange)
 
